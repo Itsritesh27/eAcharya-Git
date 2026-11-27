@@ -2,11 +2,11 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { Loader2, Plus } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { addChapterAction, deleteChapterAction } from "@/lib/teacher-videos/actions";
+import { addChapterAction } from "@/lib/teacher-videos/actions";
 
 export function AddChapterForm({ courseId, unitId, chapterTitle, hasLessons = false, manageOnly = false }: { courseId: string; unitId?: string; chapterTitle?: string; hasLessons?: boolean; manageOnly?: boolean }) {
   const router = useRouter();
@@ -14,15 +14,6 @@ export function AddChapterForm({ courseId, unitId, chapterTitle, hasLessons = fa
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  function onDelete() {
-    if (!unitId || !window.confirm(`Delete chapter "${chapterTitle ?? "this chapter"}"? This is allowed only when it has no lessons/videos.`)) return;
-    setError(null);
-    startTransition(async () => {
-      const result = await deleteChapterAction({ unitId });
-      if (result.ok) router.refresh();
-      else setError(result.error);
-    });
-  }
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -56,11 +47,6 @@ export function AddChapterForm({ courseId, unitId, chapterTitle, hasLessons = fa
       </Button>
       </>}
       {error && <div className="w-full"><Alert tone="error">{error}</Alert></div>}
-      {unitId && (
-        <Button type="button" variant="danger" onClick={onDelete} disabled={pending || hasLessons} title={hasLessons ? "Remove lessons/videos first" : "Delete empty chapter"}>
-          <Trash2 className="h-4 w-4" aria-hidden /> Delete chapter
-        </Button>
-      )}
     </form>
   );
 }
