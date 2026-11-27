@@ -29,7 +29,7 @@ interface Target {
 /**
  * Uploads straight from the browser to Supabase Storage with the teacher's own session
  * (no service-role key, nothing passes through our server, so there is no server size limit).
- * Storage policies only allow writes inside the teacher's own <uid>/ folder.
+ * Storage policies allow each teacher to upload inside their own <uid>/ folder, regardless of course ownership.
  */
 function upload(file: File, target: Target, onProgress: (pct: number) => void): UploadHandle {
   const xhr = new XMLHttpRequest();

@@ -17,14 +17,13 @@ export interface CourseChapters {
 
 type Obj = Record<string, unknown>;
 
-/** The teacher's own courses with their chapters (units) and how many videos each has. */
-export async function getTeacherChapters(userId: string): Promise<CourseChapters[]> {
+/** All courses available to teachers, with chapters and video counts. */
+export async function getTeacherChapters(_userId: string): Promise<CourseChapters[]> {
   if (!isSupabaseConfigured()) return [];
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("courses")
     .select("id, title, status, units(id, title, position, lessons(id, content:lesson_content(video_url)) )")
-    .or(`created_by.eq.${userId},created_by.is.null`)
     .order("title");
   if (error) throw new Error("Could not load your courses.");
 
@@ -71,7 +70,7 @@ export interface ChapterDetail {
   videos: ChapterVideo[];
 }
 
-/** One chapter of a course the teacher created, with its videos in order. Null if not theirs. */
+/** One chapter of any course available to a signed-in teacher. */
 export async function getChapterDetail(unitId: string, userId: string): Promise<ChapterDetail | null> {
   if (!isSupabaseConfigured()) return null;
   const supabase = await createClient();
@@ -87,7 +86,7 @@ export async function getChapterDetail(unitId: string, userId: string): Promise<
   const row = data as unknown as Obj;
   const one = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
   const course = one(row.course as Obj | Obj[] | null);
-  if (!course || (course.created_by !== null && course.created_by !== userId)) return null;
+  if (!course) return null;
 
   const videos = ((row.lessons ?? []) as Obj[])
     .slice()

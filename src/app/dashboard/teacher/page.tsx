@@ -37,7 +37,7 @@ export default async function TeacherDashboardPage() {
   const supabase = await createClient();
 
   const [coursesRes, studentsRes, analyticsRes, queueRes] = await Promise.all([
-    supabase.from("courses").select("id, title, slug, status, class:classes(grade)").eq("created_by", session.userId).order("created_at", { ascending: false }),
+    supabase.from("courses").select("id, title, slug, status, class:classes(grade)").order("created_at", { ascending: false }),
     supabase.rpc("get_teacher_student_progress"),
     supabase.rpc("get_teacher_assessment_analytics"),
     supabase.rpc("get_teacher_grading_queue"),

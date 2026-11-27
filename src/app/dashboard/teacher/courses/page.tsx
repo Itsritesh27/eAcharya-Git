@@ -20,8 +20,7 @@ export default async function TeacherCoursesPage() {
   const { data } = await supabase
     .from("courses")
     .select("id, title, slug, description, status, class:classes(grade)")
-    .eq("created_by", session.userId)
-    .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false });
   const courses = (data ?? []) as unknown as Row[];
 
   return (

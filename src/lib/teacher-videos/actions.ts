@@ -29,7 +29,7 @@ const NOT_YOURS = {
 
 /**
  * Same rules as every other teacher action: Zod-validated input, user id from the
- * server-validated session, teacher role required, ownership checked here and then
+ * server-validated session and teacher role required; course-wide contribution is
  * enforced again by RLS. No service-role access.
  */
 async function teacherContext() {
@@ -139,7 +139,7 @@ export async function addVideosAction(input: unknown): Promise<AddResult> {
   const env = getSupabaseEnv();
   if (!env) return { ok: false, error: GENERIC };
 
-  const owned = await ownedDraftUnit(ctx, unitId);
+  const owned = await teacherAccessibleUnit(ctx, unitId);
   if (!owned.ok) return owned;
 
   const existing = await ctx.supabase
@@ -271,7 +271,7 @@ export async function saveVideoTranscriptAction(
   const ctx = await teacherContext();
   if (!ctx) return NO_ACCESS;
 
-  const owned = await ownedDraftUnit(ctx, parsed.data.unitId);
+  const owned = await teacherAccessibleUnit(ctx, parsed.data.unitId);
   if (!owned.ok) return owned;
 
   const lesson = await ctx.supabase
@@ -357,14 +357,10 @@ export async function addChapterAction(input: unknown): Promise<{ ok: true } | {
 
   const { data: course } = await ctx.supabase
     .from("courses")
-    .select("id, created_by")
+    .select("id")
     .eq("id", parsed.data.courseId)
     .maybeSingle();
-  const owner = (course as { created_by: string | null } | null)?.created_by;
-  // Teachers may add to their own courses and to the shared NCERT courses (no owner).
-  if (!course || (owner !== null && owner !== ctx.userId)) {
-    return { ok: false, error: "This course was not found, or it belongs to another teacher." };
-  }
+  if (!course) return { ok: false, error: "This course was not found or is not available." };
 
   const { data: last } = await ctx.supabase
     .from("units")
@@ -387,21 +383,21 @@ export async function addChapterAction(input: unknown): Promise<{ ok: true } | {
   return { ok: true };
 }
 
-async function ownedDraftUnit(ctx: Ctx, unitId: string) {
+async function teacherAccessibleUnit(ctx: Ctx, unitId: string) {
   const { data } = await ctx.supabase
     .from("units")
-    .select("id, course:courses(id, created_by, status)")
+    .select("id, course:courses(id, status)")
     .eq("id", unitId)
     .maybeSingle();
   const row = data as unknown as {
     course:
-      | { id: string; created_by: string | null; status: string }
-      | { id: string; created_by: string | null; status: string }[]
+      | { id: string; status: string }
+      | { id: string; status: string }[]
       | null;
   } | null;
   const course = Array.isArray(row?.course) ? row?.course[0] : row?.course;
-  if (!row || !course || (course.created_by !== null && course.created_by !== ctx.userId)) return NOT_YOURS;
-  // Teachers may edit their own course whether it is draft or published.
+  if (!row || !course) return NOT_YOURS;
+  // Any teacher may contribute to any course, whether draft or published.
   return { ok: true as const, courseId: course.id, courseStatus: course.status };
 }
 
@@ -461,7 +457,7 @@ export async function addLessonResourcesAction(input: unknown): Promise<{ ok: tr
   if (!ctx) return NO_ACCESS;
   const { unitId, lessonId } = parsed.data;
 
-  const owned = await ownedDraftUnit(ctx, unitId);
+  const owned = await teacherAccessibleUnit(ctx, unitId);
   if (!owned.ok) return owned;
   const lesson = await ctx.supabase.from("lessons").select("id").eq("id", lessonId).eq("unit_id", unitId).maybeSingle();
   if (lesson.error || !lesson.data) return { ok: false, error: "This video was not found in your chapter." };
