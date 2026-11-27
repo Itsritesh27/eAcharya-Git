@@ -28,11 +28,13 @@ export function VideoList({
   unitId,
   videos,
   locked,
+  currentUserId,
 }: {
   unitId: string;
   videos: ChapterVideo[];
   /** True when the course is published: lessons cannot be edited by teachers then. */
   locked: boolean;
+  currentUserId: string;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState<string | null>(null);
@@ -167,9 +169,9 @@ export function VideoList({
                 {v.isPublished ? "Visible to students" : "Hidden"}
               </p>
             </div>
-            {!locked ? (
+            {(!locked || v.uploadedBy === currentUserId) ? (
               <div className="flex shrink-0 gap-1">
-                {editing === v.lessonId ? (
+                {!locked && editing === v.lessonId ? (
                   <>
                     <Button size="sm" onClick={() => saveTitle(v.lessonId)} disabled={pending} aria-label="Save title">
                       <Check className="h-4 w-4" aria-hidden />
@@ -180,20 +182,24 @@ export function VideoList({
                   </>
                 ) : (
                   <>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        setEditing(v.lessonId);
-                        setDraft(v.title);
-                      }}
-                      aria-label={`Rename ${v.title}`}
-                    >
-                      <Pencil className="h-4 w-4" aria-hidden />
-                    </Button>
-                    <Button variant="ghost" size="sm" onClick={() => remove(v)} disabled={pending} aria-label={`Remove ${v.title}`}>
-                      <Trash2 className="h-4 w-4" aria-hidden />
-                    </Button>
+                    {!locked ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setEditing(v.lessonId);
+                          setDraft(v.title);
+                        }}
+                        aria-label={`Rename ${v.title}`}
+                      >
+                        <Pencil className="h-4 w-4" aria-hidden />
+                      </Button>
+                    ) : null}
+                    {v.uploadedBy === currentUserId ? (
+                      <Button variant="ghost" size="sm" onClick={() => remove(v)} disabled={pending} aria-label={`Delete your video: ${v.title}`}>
+                        <Trash2 className="h-4 w-4" aria-hidden />
+                      </Button>
+                    ) : null}
                   </>
                 )}
               </div>

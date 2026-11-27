@@ -50,6 +50,7 @@ export async function getTeacherChapters(_userId: string): Promise<CourseChapter
 
 export interface ChapterVideo {
   lessonId: string;
+  uploadedBy: string | null;
   title: string;
   position: number;
   isPublished: boolean;
@@ -78,7 +79,7 @@ export async function getChapterDetail(unitId: string, userId: string): Promise<
   const { data, error } = await supabase
     .from("units")
     .select(
-      "id, title, course:courses(id, title, status, created_by), lessons(id, title, position, is_published, content:lesson_content(video_url, transcript), resources(id, title, resource_type, created_at))",
+      "id, title, course:courses(id, title, status, created_by), lessons(id, title, position, is_published, uploaded_by, content:lesson_content(video_url, transcript), resources(id, title, resource_type, created_at))",
     )
     .eq("id", unitId)
     .maybeSingle();
@@ -98,6 +99,7 @@ export async function getChapterDetail(unitId: string, userId: string): Promise<
       const source = parseVideoUrl(videoUrl);
       return {
         lessonId: l.id as string,
+        uploadedBy: typeof l.uploaded_by === "string" ? l.uploaded_by : null,
         title: l.title as string,
         position: l.position as number,
         isPublished: l.is_published as boolean,

@@ -201,6 +201,7 @@ export async function addVideosAction(input: unknown): Promise<AddResult> {
     .insert(
       toAdd.map((v, i) => ({
         unit_id: unitId,
+        uploaded_by: ctx.userId,
         title: v.title.slice(0, MAX_TITLE),
         description: "",
         position: nextPosition + i,
@@ -333,9 +334,10 @@ export async function removeVideoAction(input: unknown): Promise<{ ok: true } | 
     .delete()
     .eq("id", parsed.data.lessonId)
     .eq("unit_id", parsed.data.unitId)
+    .eq("uploaded_by", ctx.userId)
     .select("id");
   if (error || !data || data.length === 0) {
-    return { ok: false, error: "Could not remove this video. It may be in a published course." };
+    return { ok: false, error: "You can delete only videos uploaded by your account." };
   }
   revalidateTag(CURRICULUM_TAG);
   revalidatePath(`/dashboard/teacher/videos/${parsed.data.unitId}`);
