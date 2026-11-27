@@ -348,7 +348,7 @@ const chapterSchema = z.object({
   title: z.string().trim().min(3, "Enter a chapter title (at least 3 characters)").max(120, "Title is too long"),
 });
 
-/** Adds a chapter (unit) at the end of a course the signed-in teacher owns. */
+/** Adds a chapter (unit) at the end of any course available to the signed-in teacher. */
 export async function addChapterAction(input: unknown): Promise<{ ok: true } | { ok: false; error: string }> {
   const parsed = chapterSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the chapter title." };
@@ -378,6 +378,34 @@ export async function addChapterAction(input: unknown): Promise<{ ok: true } | {
     console.error("[addChapter] failed:", { code: error.code, message: error.message });
     return { ok: false, error: "Could not add the chapter. If the course is published, make sure the latest database migration has been applied." };
   }
+  revalidateTag(CURRICULUM_TAG);
+  revalidatePath("/dashboard/teacher/videos");
+  return { ok: true };
+}
+
+const deleteChapterSchema = z.object({ unitId: uuid });
+
+/** Teachers may remove an empty chapter from any course; populated chapters are protected. */
+export async function deleteChapterAction(input: unknown): Promise<{ ok: true } | { ok: false; error: string }> {
+  const parsed = deleteChapterSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Invalid chapter." };
+  const ctx = await teacherContext();
+  if (!ctx) return NO_ACCESS;
+
+  const accessible = await teacherAccessibleUnit(ctx, parsed.data.unitId);
+  if (!accessible.ok) return accessible;
+
+  const { count, error: countError } = await ctx.supabase
+    .from("lessons")
+    .select("id", { count: "exact", head: true })
+    .eq("unit_id", parsed.data.unitId);
+  if (countError) return { ok: false, error: "Could not check this chapter. Please try again." };
+  if ((count ?? 0) > 0) {
+    return { ok: false, error: "This chapter contains lessons/videos. Remove its lessons first, then delete the empty chapter." };
+  }
+
+  const { error } = await ctx.supabase.from("units").delete().eq("id", parsed.data.unitId);
+  if (error) return { ok: false, error: "Could not delete this chapter. Please check the latest database migration." };
   revalidateTag(CURRICULUM_TAG);
   revalidatePath("/dashboard/teacher/videos");
   return { ok: true };

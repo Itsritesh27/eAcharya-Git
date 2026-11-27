@@ -7,6 +7,7 @@ export interface ChapterOption {
   unitId: string;
   title: string;
   videoCount: number;
+  lessonCount: number;
 }
 export interface CourseChapters {
   courseId: string;
@@ -41,7 +42,7 @@ export async function getTeacherChapters(_userId: string): Promise<CourseChapter
           const content = Array.isArray(lesson.content) ? (lesson.content[0] as Obj | undefined) : (lesson.content as Obj | null);
           return typeof content?.video_url === "string" && parseVideoUrl(content.video_url) !== null;
         }).length;
-        return { unitId: u.id as string, title: u.title as string, videoCount };
+        return { unitId: u.id as string, title: u.title as string, videoCount, lessonCount: lessons.length };
       }),
     };
   });

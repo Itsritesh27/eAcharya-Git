@@ -23,7 +23,7 @@ export default async function TeacherVideosPage() {
         <EmptyState
           icon={MonitorPlay}
           title="You have no courses yet"
-          description="Videos are added to chapters of courses you created. Courses assigned to you by an administrator will appear here."
+          description="All courses are listed here. Open any chapter to add videos and learning resources, or add a new chapter to a course."
         />
       ) : (
         courses.map((c) => (
@@ -57,6 +57,11 @@ export default async function TeacherVideosPage() {
                 ))}
               </ul>
             )}
+            {c.chapters.map((ch) => (
+              <div key={`manage-${ch.unitId}`} className="flex justify-end">
+                <AddChapterForm courseId={c.courseId} unitId={ch.unitId} chapterTitle={ch.title} hasLessons={ch.lessonCount > 0} manageOnly />
+              </div>
+            ))}
             <AddChapterForm courseId={c.courseId} />
           </section>
         ))
