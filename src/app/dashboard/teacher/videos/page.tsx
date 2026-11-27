@@ -47,7 +47,7 @@ export default async function TeacherVideosPage() {
                       className="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-sage-50"
                     >
                       <span className="font-medium">
-                        Chapter {i + 1}: {ch.title}
+                        {ch.title}
                       </span>
                       <span className="text-sm text-forest-600">
                         {ch.videoCount} video{ch.videoCount === 1 ? "" : "s"}
