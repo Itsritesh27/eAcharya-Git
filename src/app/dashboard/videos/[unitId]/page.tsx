@@ -52,7 +52,12 @@ export default async function ChapterVideosPage({ params }: { params: Promise<{ 
         <SectionHeading>
           <span id="in-chapter">Videos in this chapter ({chapter.videos.length})</span>
         </SectionHeading>
-        <VideoList unitId={chapter.unitId} videos={chapter.videos} locked={locked} />
+<VideoList
+  unitId={chapter.unitId}
+  videos={chapter.videos}
+  locked={locked}
+  currentUserId={currentUserId}
+/>
       </section>
     </DashboardShell>
   );
