@@ -35,7 +35,7 @@ export default async function TeacherDashboardPage() {
   const supabase = await createClient();
 
   const [coursesRes, studentsRes, analyticsRes, queueRes] = await Promise.all([
-    supabase.from("courses").select("id, title, slug, status, thumbnail_url, class:classes(grade), subject:subjects(name, slug)").eq("created_by", session.userId).order("created_at", { ascending: false }),
+    supabase.from("courses").select("id, title, slug, status, thumbnail_url, class:classes(grade), subject:subjects(name, slug)").order("created_at", { ascending: false }),
     supabase.rpc("get_teacher_student_progress"),
     supabase.rpc("get_teacher_assessment_analytics"),
     supabase.rpc("get_teacher_grading_queue"),
@@ -77,7 +77,7 @@ export default async function TeacherDashboardPage() {
       </div>
 
       <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Your summary">
-        <Stat icon={BookOpen} value={String(courses.length)} label="Courses" tone="bg-brand-50 text-brand-700" />
+        <Stat icon={BookOpen} value={String(courses.length)} label="Available courses" tone="bg-brand-50 text-brand-700" />
         <Stat icon={Users} value={String(studentCount)} label="Total students" tone="bg-sky-50 text-sky-700" />
         <Stat icon={ClipboardList} value={String(pending)} label="Pending submissions" tone="bg-amber-50 text-amber-700" />
         <Stat icon={LineChart} value={avgScore === null ? "—" : `${avgScore}%`} label="Average score" tone="bg-brand-50 text-brand-700" />
@@ -86,11 +86,11 @@ export default async function TeacherDashboardPage() {
       <div className="mt-6 grid gap-5 lg:grid-cols-5">
         <section aria-labelledby="mine-h" className="lg:col-span-3">
           <div className="mb-3 flex items-center justify-between">
-            <h2 id="mine-h" className="text-lg font-bold">My courses</h2>
+            <h2 id="mine-h" className="text-lg font-bold">Available courses</h2>
             <Link href="/dashboard/teacher/courses" className="text-sm font-semibold text-brand-700 hover:underline">View all</Link>
           </div>
           {courses.length === 0 ? (
-            <EmptyState icon={FilePlus2} title="You have no courses yet" description="Use Create Course to start a draft. Courses assigned to you by an administrator also appear here." />
+            <EmptyState icon={FilePlus2} title="You have no courses yet" description="Use Create Course to start a draft. All courses are available for you to contribute to." />
           ) : (
             <ul className="grid gap-4 sm:grid-cols-2">
               {courses.slice(0, 4).map((c) => {

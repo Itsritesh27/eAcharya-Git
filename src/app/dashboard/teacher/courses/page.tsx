@@ -10,27 +10,26 @@ import { PageHeader } from "@/components/ui/page-header";
 import { requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "My Courses" };
+export const metadata: Metadata = { title: "All Courses" };
 export const dynamic = "force-dynamic";
 
 type Row = { id: string; title: string; slug: string; description: string; status: string; thumbnail_url: string | null; class: { grade: number } | { grade: number }[] | null; subject: { name: string; slug?: string } | { name: string; slug?: string }[] | null };
 
 export default async function TeacherCoursesPage() {
-  const session = await requireRole("teacher");
+  await requireRole("teacher");
   const supabase = await createClient();
   const { data } = await supabase
     .from("courses")
     .select("id, title, slug, description, status, thumbnail_url, class:classes(grade), subject:subjects(name, slug)")
-    .eq("created_by", session.userId)
     .order("created_at", { ascending: false });
   const courses = (data ?? []) as unknown as Row[];
 
   return (
     <>
-      <PageHeader title="My courses" description="Courses you created or were assigned. Drafts are published by an administrator." action={<Link href="/dashboard/teacher/courses/new" className={buttonClasses("primary", "md")}><FilePlus2 className="h-4 w-4" aria-hidden /> Create course</Link>} />
+      <PageHeader title="All courses" description="Browse every class and course. You can add chapters, videos and learning resources to any course." action={<Link href="/dashboard/teacher/courses/new" className={buttonClasses("primary", "md")}><FilePlus2 className="h-4 w-4" aria-hidden /> Create course</Link>} />
       <div className="mt-8">
         {courses.length === 0 ? (
-          <EmptyState icon={FilePlus2} title="You have no courses yet" description="Use Create Course to start a draft." />
+          <EmptyState icon={FilePlus2} title="No courses available" description="There are currently no courses in the catalogue." />
         ) : (
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {courses.map((c) => {
