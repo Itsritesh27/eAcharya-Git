@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Check, FileText, Loader2, Pencil, Save, Trash2, Upload, X } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -166,8 +167,13 @@ export function VideoList({
               )}
               <p className="text-xs text-forest-600">
                 {v.videoUrl ? (v.key ? (v.youtubeId ? "YouTube" : "Video file") : "Unsupported video link") : "Missing video content"} ·{" "}
-                {v.isPublished ? "Visible to students" : "Hidden"}
+                {v.isPublished ? "Visible to students" : "Hidden from students"}
               </p>
+              {v.videoUrl && v.key ? (
+                <Link href={`/tutorials/${v.lessonId}`} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:underline">
+                  Preview lecture as learner <span aria-hidden>↗</span>
+                </Link>
+              ) : null}
             </div>
             {(!locked || v.uploadedBy === currentUserId) ? (
               <div className="flex shrink-0 gap-1">

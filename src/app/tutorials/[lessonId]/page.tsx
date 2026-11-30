@@ -48,7 +48,8 @@ export default async function LessonPage({ params }: { params: Promise<{ lessonI
 
   const completed = progress?.status === "completed";
   const canTrack = enrolled;
-  const hasAccess = enrolled || content !== null; // owners/admins can preview without enrolling
+  const canPreviewAsStaff = session.profile.role === "teacher" || session.profile.role === "admin";
+  const hasAccess = enrolled || (canPreviewAsStaff && content !== null); // staff can preview; students must be enrolled
   const source = resolveLessonVideo(content?.video_url, content?.video_sources);
   const canAsk = isStudent && enrolled;
   const initialDoubts = canAsk ? studentDoubts : [];

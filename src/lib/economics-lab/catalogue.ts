@@ -2,7 +2,7 @@
  * Economics Lab catalogue. Every entry links to a route that exists.
  * All tools run in the browser on values the student types in; nothing is written to the database.
  */
-export type EconToolId = "demand-supply" | "price-index" | "national-income" | "data-summary";
+export type EconToolId = "demand-supply" | "price-index" | "national-income" | "data-summary" | "ppf-explorer";
 
 export interface EconTool {
   id: EconToolId;
@@ -34,6 +34,13 @@ export const ECON_TOOLS: readonly EconTool[] = [
     description: "Enter expenditure components and see GDP, GNP, NDP and national income, step by step.",
     href: "/economics-lab/national-income",
     classes: "Class 12 · Macroeconomics",
+  },
+  {
+    id: "ppf-explorer",
+    title: "Production Possibility Frontier",
+    description: "Explore scarcity, choice, opportunity cost, productive efficiency and economic growth with an interactive two-good model.",
+    href: "/economics-lab/ppf-explorer",
+    classes: "Class 11 · Introductory Microeconomics",
   },
   {
     id: "data-summary",
