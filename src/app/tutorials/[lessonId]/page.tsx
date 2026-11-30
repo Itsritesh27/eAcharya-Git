@@ -89,7 +89,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lessonI
           <div className="rounded-card border border-sage-200 bg-white p-4 shadow-card lg:sticky lg:top-20">
             <h2 className="mb-1 text-sm font-bold text-forest-950">{course.title}</h2>
             {canTrack && <ProgressBar progress={courseProgress} className="mb-4" />}
-            <LessonOutline outline={outline} currentLessonId={lesson.id} completedIds={canTrack ? completedIds : []} />
+            <LessonOutline outline={outline} currentLessonId={lesson.id} completedIds={canTrack ? completedIds : new Set<string>()} />
           </div>
         </aside>
 
