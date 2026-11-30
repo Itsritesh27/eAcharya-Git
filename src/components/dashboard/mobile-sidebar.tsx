@@ -79,7 +79,7 @@ export function MobileSidebar({ sections }: { sections: NavSection[] }) {
                 className="absolute inset-y-0 left-0 flex h-[100dvh] w-[min(20rem,88vw)] flex-col overflow-hidden bg-white shadow-2xl"
               >
                 <div className="flex shrink-0 items-center justify-between border-b border-sage-200 px-4 py-4">
-                  <Logo href="/dashboard" />
+                  <Logo href="/" />
                   <button
                     ref={closeRef}
                     type="button"
@@ -98,9 +98,6 @@ export function MobileSidebar({ sections }: { sections: NavSection[] }) {
                   />
                 </div>
 
-                <div className="shrink-0 border-t border-sage-200 px-4 py-3 text-xs text-forest-500">
-                  eAcharya Dashboard
-                </div>
               </aside>
             </div>,
             document.body,

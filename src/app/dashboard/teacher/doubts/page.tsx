@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { MessageCircleQuestion } from "lucide-react";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
 import { Welcome } from "@/components/dashboard/welcome";
 import { TeacherDoubtInbox } from "@/components/teacher-doubts/teacher-doubt-inbox";
 import { requireRole } from "@/lib/auth/session";
@@ -15,7 +15,7 @@ export default async function TeacherDoubtsPage() {
   const unanswered = doubts.filter((doubt) => !doubt.teacherReply).length;
 
   return (
-    <DashboardShell session={session}>
+    <>
       <Welcome name={session.profile.full_name} subtitle="Answer private questions sent by students from your lessons." />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -28,6 +28,6 @@ export default async function TeacherDoubtsPage() {
         </div>
       </div>
       <TeacherDoubtInbox doubts={doubts} />
-    </DashboardShell>
+    </>
   );
 }

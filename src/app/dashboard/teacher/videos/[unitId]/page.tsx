@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
 import { SectionHeading } from "@/components/dashboard/welcome";
 import { VideoAdder } from "@/components/teacher-videos/video-adder";
 import { VideoList } from "@/components/teacher-videos/video-list";
@@ -27,7 +27,7 @@ export default async function ChapterVideosPage({ params }: { params: Promise<{ 
   const existingKeys = chapter.videos.flatMap((v) => (v.key ? [v.key] : []));
 
   return (
-    <DashboardShell session={session}>
+    <>
       <Link href="/dashboard/teacher/videos" className="text-sm font-semibold text-brand-700 hover:underline">
         ← All chapters
       </Link>
@@ -46,6 +46,6 @@ export default async function ChapterVideosPage({ params }: { params: Promise<{ 
         </SectionHeading>
         <VideoList unitId={chapter.unitId} videos={chapter.videos} locked={existingLessonsLocked} currentUserId={session.userId} />
       </section>
-    </DashboardShell>
+    </>
   );
 }

@@ -6,7 +6,7 @@ import { z } from "zod";
 import { AttemptPaperSection, PaperSkeleton } from "@/components/assessments/attempt-paper-section";
 import { StartResumeButton } from "@/components/assessments/start-resume-button";
 import { AvailabilityBadge } from "@/components/assessments/availability-badge";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
@@ -31,7 +31,7 @@ export default async function StudentAssessmentPage({ params }: { params: Promis
   const rules = describeRules(a, (iso) => dateFmt.format(new Date(iso)));
 
   return (
-    <DashboardShell session={session}>
+    <>
       <Link href="/dashboard/student/assessments" className="text-sm font-semibold text-brand-700 hover:underline">
         ← All assessments
       </Link>
@@ -118,6 +118,6 @@ export default async function StudentAssessmentPage({ params }: { params: Promis
           <AttemptPaperSection assessmentId={a.id} />
         </Suspense>
       )}
-    </DashboardShell>
+    </>
   );
 }

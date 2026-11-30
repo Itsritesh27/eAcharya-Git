@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MonitorPlay } from "lucide-react";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
 import { SectionHeading, Welcome } from "@/components/dashboard/welcome";
 import { AddChapterForm } from "@/components/teacher-videos/add-chapter-form";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -16,7 +16,7 @@ export default async function TeacherVideosPage() {
   const courses = await getTeacherChapters(session.userId);
 
   return (
-    <DashboardShell session={session}>
+    <>
       <Welcome name={session.profile.full_name} subtitle="Add a chapter to your course, then open it to upload videos or paste YouTube links." />
 
       {courses.length === 0 ? (
@@ -66,6 +66,6 @@ export default async function TeacherVideosPage() {
           </section>
         ))
       )}
-    </DashboardShell>
+    </>
   );
 }

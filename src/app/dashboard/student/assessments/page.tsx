@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ClipboardList, Clock } from "lucide-react";
 import { AvailabilityBadge } from "@/components/assessments/availability-badge";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
 import { EmptyState } from "@/components/ui/empty-state";
 import { requireRole } from "@/lib/auth/session";
 import { listStudentAssessments } from "@/lib/assessments/student-data";
@@ -18,7 +18,7 @@ export default async function StudentAssessmentsPage() {
   const items = await listStudentAssessments();
 
   return (
-    <DashboardShell session={session}>
+    <>
       <h1 className="text-2xl font-extrabold sm:text-3xl">Assessments</h1>
       <p className="mt-1 text-forest-600">Quizzes and tests for the courses you are enrolled in.</p>
 
@@ -80,6 +80,6 @@ export default async function StudentAssessmentsPage() {
           </ul>
         )}
       </div>
-    </DashboardShell>
+    </>
   );
 }

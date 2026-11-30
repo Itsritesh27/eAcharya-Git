@@ -1,151 +1,111 @@
 import type { Metadata } from "next";
-import { Button } from "@/components/ui/button";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
-import { SectionHeading, Welcome } from "@/components/dashboard/welcome";
-import { Card, CardBody } from "@/components/ui/card";
-import { setUserRoleAction } from "@/lib/auth/actions";
-import { requireRole } from "@/lib/auth/session";
 import Link from "next/link";
+import { Activity, ArrowRight, BookOpen, FileClock, Flag, Users, type LucideIcon } from "lucide-react";
+
+import { PageHeader } from "@/components/ui/page-header";
+import { Card, CardBody } from "@/components/ui/card";
+import { requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { parsePage, sanitizeSearch } from "@/lib/learning/search";
-import type { Profile, Role } from "@/types/app";
+import type { Role } from "@/types/app";
 
 export const metadata: Metadata = { title: "Admin Dashboard" };
 export const dynamic = "force-dynamic";
 
 const ROLES: Role[] = ["student", "teacher", "admin"];
 
-const USERS_PER_PAGE = 50;
+function Stat({ label, value }: { label: string; value: number | null }) {
+  return (
+    <li className="rounded-card border border-sage-200 bg-white p-5 shadow-card">
+      <p className="text-sm font-medium capitalize text-forest-600">{label}s</p>
+      <p className="mt-2 text-3xl font-extrabold tracking-tight text-forest-950">{value === null ? "—" : value.toLocaleString("en-IN")}</p>
+    </li>
+  );
+}
 
-export default async function AdminDashboardPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ q?: string | string[]; p?: string | string[] }>;
+function AdminAction({ icon: Icon, title, description, href, action }: {
+  icon: LucideIcon;
+  title: string;
+  description: string;
+  href: string;
+  action: string;
 }) {
-  const params = await searchParams;
-  const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-  const q = sanitizeSearch(first(params.q));
-  const page = parsePage(first(params.p));
-  const from = (page - 1) * USERS_PER_PAGE;
+  return (
+    <Card>
+      <CardBody className="flex h-full flex-col">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+          <Icon className="h-5 w-5" aria-hidden />
+        </span>
+        <h2 className="mt-4 text-lg font-bold">{title}</h2>
+        <p className="mt-1 flex-1 text-sm leading-6 text-forest-600">{description}</p>
+        <Link href={href} className="mt-5 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-brand-700 hover:underline">
+          {action} <ArrowRight className="h-4 w-4" aria-hidden />
+        </Link>
+      </CardBody>
+    </Card>
+  );
+}
 
+export default async function AdminDashboardPage() {
   const session = await requireRole("admin");
   const supabase = await createClient();
-
-  // Admin-only RLS policy allows reading all profiles. Emails are never selected here.
-  let listQuery = supabase
-    .from("profiles")
-    .select("id, full_name, role, created_at", { count: "exact" })
-    .order("created_at", { ascending: false })
-    .range(from, from + USERS_PER_PAGE - 1);
-  if (q) listQuery = listQuery.ilike("full_name", `%${q}%`);
-  const { data, count } = await listQuery;
-  const users = (data ?? []) as Pick<Profile, "id" | "full_name" | "role" | "created_at">[];
-  const total = count ?? users.length;
-  const pages = Math.max(1, Math.ceil(total / USERS_PER_PAGE));
-
-  // Role totals cover everyone, not just the page being shown.
   const counts = await Promise.all(
     ROLES.map(async (role) => {
-      const { count: c } = await supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", role);
-      return { role, count: c ?? 0 };
+      const { count, error } = await supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", role);
+      return { role, count: error ? null : count ?? 0 };
     }),
   );
-  const pageHref = (n: number) => `/dashboard/admin?${new URLSearchParams({ ...(q ? { q } : {}), p: String(n) }).toString()}#users`;
 
   return (
-    <DashboardShell session={session}>
-      <Welcome
-        name={session.profile.full_name}
-        subtitle="Manage user roles. Every change is verified on the server and enforced again by the database."
-      />
+    <>
+      <PageHeader eyebrow="Platform administration" title={`Welcome, ${session.profile.full_name.split(/\s+/)[0] || "Administrator"}`} description="A central place to manage access, course ownership, learning activity and community safety." />
 
-      <ul className="mb-10 grid gap-4 sm:grid-cols-3">
-        {counts.map(({ role, count }) => (
-          <li key={role}>
-            <Card>
-              <CardBody className="p-4">
-                <p className="text-sm capitalize text-forest-600">{role}s</p>
-                <p className="mt-1 text-3xl font-extrabold">{count}</p>
-              </CardBody>
-            </Card>
-          </li>
-        ))}
-      </ul>
-
-      <section id="users" aria-labelledby="users-h">
-        <SectionHeading>
-          <span id="users-h">Users</span>
-        </SectionHeading>
-        <form method="get" action="/dashboard/admin#users" role="search" className="mb-3 flex gap-2">
-          <label htmlFor="user-search" className="sr-only">Search users by name</label>
-          <input
-            id="user-search"
-            name="q"
-            type="search"
-            defaultValue={q}
-            placeholder="Search by name"
-            className="h-11 w-full max-w-xs rounded-xl border border-sage-300 bg-white px-3.5 text-base text-forest-900 sm:text-sm"
-          />
-          <Button type="submit" variant="secondary">Search</Button>
-        </form>
-        <div className="overflow-x-auto rounded-card border border-sage-200 bg-white shadow-card">
-          <table className="w-full min-w-[32rem] text-left text-sm">
-            <caption className="sr-only">Registered users and their roles</caption>
-            <thead className="border-b border-sage-200 bg-sage-50 text-xs uppercase tracking-wide text-forest-600">
-              <tr>
-                <th scope="col" className="px-4 py-3">Name</th>
-                <th scope="col" className="px-4 py-3">Role</th>
-                <th scope="col" className="px-4 py-3">Change role</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-sage-100">
-              {users.map((u) => (
-                <tr key={u.id}>
-                  <td className="px-4 py-3 font-medium">{u.full_name || "(no name)"}</td>
-                  <td className="px-4 py-3 capitalize">{u.role}</td>
-                  <td className="px-4 py-3">
-                    {u.id === session.userId ? (
-                      <span className="text-forest-500">This is you</span>
-                    ) : (
-                      <form action={setUserRoleAction} className="flex items-center gap-2">
-                        <input type="hidden" name="userId" value={u.id} />
-                        <label className="sr-only" htmlFor={`role-${u.id}`}>
-                          Role for {u.full_name || "user"}
-                        </label>
-                        <select
-                          id={`role-${u.id}`}
-                          name="role"
-                          defaultValue={u.role}
-                          className="h-9 rounded-lg border border-sage-300 bg-white px-2 text-sm capitalize"
-                        >
-                          {ROLES.map((r) => (
-                            <option key={r} value={r}>
-                              {r}
-                            </option>
-                          ))}
-                        </select>
-                        <Button type="submit" size="sm" variant="secondary">
-                          Save
-                        </Button>
-                      </form>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {users.length === 0 && <p className="mt-3 text-sm text-forest-600">No users match that search.</p>}
-        {pages > 1 && (
-          <nav aria-label="Users pages" className="mt-4 flex items-center justify-between text-sm">
-            <span className="text-forest-600">Page {Math.min(page, pages)} of {pages} · {total} users</span>
-            <span className="flex gap-2">
-              {page > 1 && <Link href={pageHref(page - 1)} className="rounded-lg border border-sage-300 bg-white px-3 py-2 font-semibold hover:bg-sage-50">Previous</Link>}
-              {page < pages && <Link href={pageHref(page + 1)} className="rounded-lg border border-sage-300 bg-white px-3 py-2 font-semibold hover:bg-sage-50">Next</Link>}
-            </span>
-          </nav>
-        )}
+      <section aria-labelledby="accounts-heading">
+        <h2 id="accounts-heading" className="mb-3 text-sm font-semibold uppercase tracking-wide text-forest-600">Registered accounts</h2>
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {counts.map(({ role, count }) => <Stat key={role} label={role} value={count} />)}
+        </ul>
       </section>
-    </DashboardShell>
+
+      <section aria-labelledby="admin-actions-heading" className="mt-8">
+        <h2 id="admin-actions-heading" className="mb-3 text-xl font-bold">Administration</h2>
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <AdminAction
+            icon={BookOpen}
+            title="Courses & teacher assignments"
+            description="Assign a lead teacher to a course and publish or return it to draft. Changes are recorded in the audit log."
+            href="/dashboard/admin/courses"
+            action="Manage courses"
+          />
+          <AdminAction
+            icon={Activity}
+            title="Learning activity monitor"
+            description="Review students’ formative Geography Lab game attempts across the platform."
+            href="/dashboard/admin/activities"
+            action="View activity"
+          />
+          <AdminAction
+            icon={FileClock}
+            title="Audit log"
+            description="Review course assignment, publication and account-role changes."
+            href="/dashboard/admin/audit-log"
+            action="Open audit log"
+          />
+          <AdminAction
+            icon={Users}
+            title="User management"
+            description="Find accounts, review their current roles and update access. Role changes are checked on the server and again by the database."
+            href="/dashboard/admin/users"
+            action="Manage users"
+          />
+          <AdminAction
+            icon={Flag}
+            title="Forum moderation"
+            description="Review member reports, apply reversible moderation actions and keep the discussion space safe."
+            href="/dashboard/admin/forum-reports"
+            action="Review reports"
+          />
+        </div>
+      </section>
+    </>
   );
 }

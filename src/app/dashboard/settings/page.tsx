@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { KeyRound, UserRound } from "lucide-react";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
 import { ResetPasswordForm } from "@/components/auth/reset-password-form";
 import { LanguagePreferencesForm } from "@/components/multilingual/language-preferences-form";
 import { getLanguagePreferences } from "@/lib/multilingual/data";
@@ -16,7 +16,7 @@ export default async function SettingsPage() {
   const languagePreferences = await getLanguagePreferences(session.userId);
 
   return (
-    <DashboardShell session={session}>
+    <>
       <h1 className="text-2xl font-extrabold sm:text-3xl">Settings</h1>
       <p className="mt-1 text-forest-600">Manage your account and sign-in security.</p>
 
@@ -54,6 +54,6 @@ export default async function SettingsPage() {
           </CardBody>
         </Card>
       </div>
-    </DashboardShell>
+    </>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Clock3, Compass, Lightbulb,
   MapPin, RotateCcw, ShieldCheck, Sparkles, Target, Trophy, XCircle,
@@ -10,6 +10,7 @@ import { Card, CardBody } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { GEO_DETECTIVE_MISSIONS, scoreGeoAnswer, type GeoMission } from "@/lib/learning-games/geo-detective";
 import { GEO_FEATURE_ANCHORS, INDIA_MAP_VIEWBOX, projectIndiaCoordinate } from "@/lib/learning-games/india-state-map";
+import { recordLearningGameAttemptAction } from "@/lib/learning-games/attempt-actions";
 
 type Mode = "practice" | "challenge";
 type AnswerState = "idle" | "wrong" | "correct";
@@ -199,6 +200,9 @@ export function GeoDetectiveGame() {
   const [timedOut, setTimedOut] = useState(false);
   const [bestScore, setBestScore] = useState(0);
   const [showNotebook, setShowNotebook] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "sign_in" | "not_student" | "failed">("idle");
+  const startedAtRef = useRef<number | null>(null);
+  const savedRunRef = useRef(false);
   const mission = GEO_DETECTIVE_MISSIONS[missionIndex]!;
 
   useEffect(() => {
@@ -226,6 +230,9 @@ export function GeoDetectiveGame() {
   }, [finished, timedOut, score, bestScore]);
 
   const startGame = useCallback(() => {
+    startedAtRef.current = Date.now();
+    savedRunRef.current = false;
+    setSaveStatus("idle");
     setStarted(true); setMissionIndex(0); setSelectedId(null); setAnswerState("idle"); setAttempts(0); setHintLevel(0); setScore(0); setStreak(0); setSolved(0); setFirstTryCorrect(0); setEarnedForCurrent(0); setSecondsLeft(180); setFinished(false); setTimedOut(false); setShowNotebook(false);
   }, []);
 
@@ -260,6 +267,20 @@ export function GeoDetectiveGame() {
   const resetAfterWrong = () => { setAnswerState("idle"); setSelectedId(null); };
   const isComplete = finished || timedOut;
 
+  useEffect(() => {
+    if (!isComplete || savedRunRef.current) return;
+    savedRunRef.current = true;
+    setSaveStatus("saving");
+    const durationSeconds = startedAtRef.current === null ? 0 : Math.max(0, Math.floor((Date.now() - startedAtRef.current) / 1000));
+    void recordLearningGameAttemptAction({
+      gameKey: "geo_detective", mode, score, correctCount: solved,
+      questionCount: MISSION_COUNT, levelNumber: null, durationSeconds,
+    }).then((result) => setSaveStatus(result.ok ? "saved" : result.reason === "sign_in" ? "sign_in" : result.reason === "student_only" ? "not_student" : "failed"))
+      .catch(() => setSaveStatus("failed"));
+  }, [isComplete, mode, score, solved]);
+
+  const saveMessage = saveStatus === "saving" ? "Saving your result…" : saveStatus === "saved" ? "Your practice result has been saved to your account." : saveStatus === "sign_in" ? "Sign in as a student to sync progress across devices." : saveStatus === "not_student" ? "Only student accounts sync results. You can still play without syncing." : saveStatus === "failed" ? "This result could not sync. Your local best score is still kept on this device." : "";
+
   return (
     <div className="min-h-[70vh] bg-sand-50 pb-12">
       <section className="border-b border-sage-200 bg-white">
@@ -292,8 +313,8 @@ export function GeoDetectiveGame() {
                   {[{label:"XP earned", value:score.toLocaleString()},{label:"Cases solved", value:`${solved}/${MISSION_COUNT}`},{label:"First try", value:String(firstTryCorrect)},{label:"Best on device", value:bestScore.toLocaleString()}].map((item) => <div key={item.label} className="rounded-xl bg-sage-50 p-4"><div className="text-xs text-forest-600">{item.label}</div><div className="mt-1 text-2xl font-extrabold text-forest-950">{item.value}</div></div>)}
                 </div>
                 <div className="rounded-xl border border-sage-200 p-4"><h3 className="font-bold">What you practised</h3><p className="mt-2 text-sm leading-6 text-forest-600">Physical features of India, river systems, rainfall, monsoon, population density and distribution, migration and urbanisation.</p></div>
-                <div className="flex flex-wrap gap-3"><Button onClick={startGame}><RotateCcw className="h-4 w-4"/> Play again</Button><Link href="/geography-lab" className="inline-flex h-11 items-center justify-center rounded-xl border border-sage-300 bg-white px-5 text-sm font-semibold text-forest-900 hover:bg-sage-50">Return to GeoLab</Link></div>
-                <p className="text-xs text-forest-500">Progress is saved on this device only. Teacher reporting and cross-device sync are not enabled in this version.</p>
+                {saveMessage && <p role="status" className="text-sm text-forest-600">{saveMessage}</p>}<div className="flex flex-wrap gap-3"><Button onClick={startGame}><RotateCcw className="h-4 w-4"/> Play again</Button><Link href="/geography-lab" className="inline-flex h-11 items-center justify-center rounded-xl border border-sage-300 bg-white px-5 text-sm font-semibold text-forest-900 hover:bg-sage-50">Return to GeoLab</Link></div>
+
               </CardBody>
             </Card>
           </div>

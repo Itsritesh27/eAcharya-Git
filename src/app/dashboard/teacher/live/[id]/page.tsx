@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Users } from "lucide-react";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
 import { formatWhen } from "@/components/live/session-card";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -26,7 +26,7 @@ export default async function AttendancePage({ params }: { params: Promise<{ id:
   const classSeconds = live.durationMinutes * 60;
 
   return (
-    <DashboardShell session={session}>
+    <>
       <Link href="/dashboard/teacher/live" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline">
         <ArrowLeft className="h-4 w-4" aria-hidden /> Live Classes
       </Link>
@@ -76,6 +76,6 @@ export default async function AttendancePage({ params }: { params: Promise<{ id:
         )}
       </div>
       <p className="mt-3 text-xs text-forest-600">Time in class is exact when LiveKit webhooks are connected; otherwise it counts from join to leave in the app.</p>
-    </DashboardShell>
+    </>
   );
 }

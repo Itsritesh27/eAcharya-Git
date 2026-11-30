@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ClipboardCheck, ShieldAlert } from "lucide-react";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
 import { Card, CardBody } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { GradingQueue, type GradingItem } from "@/components/grading/grading-queue";
@@ -17,7 +17,7 @@ export default async function TeacherGradingPage() {
   const items = (Array.isArray(data) ? data : []) as GradingItem[];
 
   return (
-    <DashboardShell session={session}>
+    <>
       <div className="mb-8 flex items-start gap-3">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-brand-700">
           <ClipboardCheck className="h-6 w-6" aria-hidden />
@@ -47,6 +47,6 @@ export default async function TeacherGradingPage() {
           <GradingQueue items={items} />
         </>
       )}
-    </DashboardShell>
+    </>
   );
 }

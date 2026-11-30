@@ -68,3 +68,13 @@ For real-user page measurements, run Chrome Lighthouse on the same deployment/de
 - Database indexes, RLS policies, plan/compute upgrades, and schema changes were deliberately left untouched. The prior cumulative `pg_stat_statements` output included migration and metadata statements, so it was not reliable evidence for adding indexes or upgrading Supabase.
 - If the site remains slow after these changes, capture the Network waterfall and actual runtime `[perf]` timings before making more changes.
 - Validate whether `src/lib/forum/categories.test.ts` and `src/lib/forum/data.test.ts` should be updated to the current class-wise forum model before treating typecheck as clean.
+
+## Phase 2 — shared dashboard shell and activity reporting (30 November 2026)
+
+The next source-level pass centralised the dashboard shell in `src/app/dashboard/layout.tsx`. Thirty-two page modules no longer instantiate `DashboardShell` themselves. Each content page keeps its original `requireRole()` or `requireSession()` guard; the layout uses the request-cached `getSessionProfile()` only to supply the shell. This is deliberate: a signed-out deep link is still redirected by the page-level guard with the original route as its `next` destination.
+
+Loading skeletons were changed to render inside the new shell without adding a second left-sidebar offset or duplicate page padding. A dashboard error boundary provides a retry path. Student/teacher activity reads use bounded queries (4 and 50 rows respectively); admin activity/audit views are capped at 100 rows. The new teacher activity RPC filters by enrolled students in courses assigned through `courses.created_by`.
+
+The game screens remain separate App Router routes. Only lightweight game cards are rendered on `/geography-lab`, so the interactive game components are not imported into the landing page. The Flag Challenge was also removed from the Lab tools catalogue because it is now listed under Games.
+
+**Measurement status:** these are static architecture/query-shape changes, not measured runtime performance claims. No Lighthouse, route bundle analyzer, Web Vitals or live database timing was available. Re-run the route measurements listed above after installing dependencies and deploying to a staging environment.

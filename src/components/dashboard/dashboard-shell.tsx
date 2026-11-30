@@ -20,30 +20,25 @@ export function DashboardShell({
   return (
     <div className="min-h-dvh bg-sand-50">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-sage-200 bg-white p-4 lg:flex">
-        <Logo href="/dashboard" className="mb-6 px-2" />
+        <Logo href="/" className="mb-6 px-2" />
         <div className="min-h-0 flex-1 overflow-y-auto"><SidebarNav sections={sections} /></div>
-        <div className="mt-auto rounded-xl bg-sage-50 p-3 text-xs text-forest-600">
-          <Link href="/" className="font-semibold text-brand-700 hover:underline">
-            Back to website
-          </Link>
-        </div>
       </aside>
 
       <div className="lg:pl-64">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-sage-200 bg-sand-50/90 px-4 backdrop-blur sm:px-6">
           <div className="flex items-center gap-2">
             <MobileSidebar sections={sections} />
-            <Logo href="/dashboard" className="lg:hidden" />
+            <Logo href="/" className="lg:hidden" />
           </div>
           <form action="/resources" method="get" role="search" className="mx-auto hidden max-w-md flex-1 md:block">
-            <label htmlFor="dash-search" className="sr-only">Search topics, chapters or resources</label>
+            <label htmlFor="dash-search" className="sr-only">Search learning resources</label>
             <div className="relative">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-forest-500" aria-hidden />
               <input
                 id="dash-search"
                 name="q"
                 type="search"
-                placeholder="Search topics, chapters or resources..."
+                placeholder="Search learning resources..."
                 className="h-10 w-full rounded-xl border border-sage-200 bg-white pl-10 pr-3 text-sm placeholder:text-forest-500/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               />
             </div>
@@ -51,7 +46,7 @@ export function DashboardShell({
           <div className="flex items-center gap-1">
             <Link
               href="/resources"
-              aria-label="Search topics, chapters or resources"
+              aria-label="Search learning resources"
               className="flex h-11 w-11 items-center justify-center rounded-lg text-forest-900 hover:bg-sage-100 md:hidden"
             >
               <Search className="h-5 w-5" aria-hidden />

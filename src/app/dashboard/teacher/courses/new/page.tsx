@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
 import { CreateCourseForm } from "@/components/courses/create-course-form";
 import { Card, CardBody } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth/session";
@@ -17,7 +17,7 @@ export default async function CreateCoursePage() {
   const subjects = (data ?? []) as { id: string; name: string }[];
 
   return (
-    <DashboardShell session={session}>
+    <>
       <h1 className="text-2xl font-extrabold sm:text-3xl">Create Course</h1>
       <p className="mt-1 text-forest-600">New courses start as drafts that only you and administrators can see.</p>
       <Card className="mt-8 max-w-2xl">
@@ -28,6 +28,6 @@ export default async function CreateCoursePage() {
           />
         </CardBody>
       </Card>
-    </DashboardShell>
+    </>
   );
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FilePlus2 } from "lucide-react";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
 import { SettingsForm } from "@/components/assessments/settings-form";
 import { Card, CardBody } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -16,7 +16,7 @@ export default async function NewAssessmentPage() {
   const courses = await getTeacherCourses(session.userId);
 
   return (
-    <DashboardShell session={session}>
+    <>
       <Link href="/dashboard/teacher/assessments" className="text-sm font-semibold text-brand-700 hover:underline">
         ← All assessments
       </Link>
@@ -35,6 +35,6 @@ export default async function NewAssessmentPage() {
           </CardBody>
         </Card>
       )}
-    </DashboardShell>
+    </>
   );
 }

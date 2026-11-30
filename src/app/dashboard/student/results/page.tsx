@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Award, Clock3, FileCheck2, LockKeyhole } from "lucide-react";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
 import { Card, CardBody } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { requireRole } from "@/lib/auth/session";
@@ -43,7 +43,7 @@ export default async function StudentResultsPage() {
   const rows = (Array.isArray(data) ? data : []) as ResultRow[];
 
   return (
-    <DashboardShell session={session}>
+    <>
       <div className="mb-6">
         <Link href="/dashboard/student/assessments" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:underline">
           <ArrowLeft className="h-4 w-4" aria-hidden /> Back to assessments
@@ -135,6 +135,6 @@ export default async function StudentResultsPage() {
           ))}
         </div>
       )}
-    </DashboardShell>
+    </>
   );
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Languages } from "lucide-react";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
 import { LanguageAssetReviewList, type ReviewAsset } from "@/components/multilingual/language-asset-review-list";
 import { requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -18,7 +18,7 @@ export default async function LanguageReviewPage() {
     .eq("status", "pending").order("created_at", { ascending: false }).limit(100);
 
   if (error?.code === "42P01" || error?.code === "PGRST205") {
-    return <DashboardShell session={session}><h1 className="text-2xl font-extrabold sm:text-3xl">Multilingual content review</h1><p className="mt-2 text-sm text-forest-600">Apply the multilingual Supabase migration included in this project ZIP to enable content review.</p></DashboardShell>;
+    return <><h1 className="text-2xl font-extrabold sm:text-3xl">Multilingual content review</h1><p className="mt-2 text-sm text-forest-600">Apply the multilingual Supabase migration included in this project ZIP to enable content review.</p></>;
   }
 
   const rows = (data ?? []) as AssetRow[];
@@ -43,11 +43,11 @@ export default async function LanguageReviewPage() {
     sourceTitle: (row.lesson_id && titles.get(row.lesson_id)) || (row.resource_id && titles.get(row.resource_id)) || "Learning material",
   }));
 
-  return <DashboardShell session={session}>
+  return <>
     <div className="flex items-start gap-3">
       <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-100 text-brand-700"><Languages className="h-5 w-5" aria-hidden /></span>
       <div><h1 className="text-2xl font-extrabold sm:text-3xl">Multilingual content review</h1><p className="mt-1 max-w-2xl text-sm text-forest-600">Review machine-generated translations and audio before they become reusable shared assets. Only assets connected to content you own are editable.</p></div>
     </div>
     <div className="mt-6"><LanguageAssetReviewList assets={assets} /></div>
-  </DashboardShell>;
+  </>;
 }

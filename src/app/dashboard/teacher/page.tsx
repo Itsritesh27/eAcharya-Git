@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BarChart3, BookOpen, ClipboardCheck, ClipboardList, FilePlus2, LineChart, Users, type LucideIcon } from "lucide-react";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
 import { LandscapeArt, type LandscapeVariant } from "@/components/landing/landscape-art";
 import { buttonClasses } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
@@ -37,7 +37,7 @@ export default async function TeacherDashboardPage() {
   const supabase = await createClient();
 
   const [coursesRes, studentsRes, analyticsRes, queueRes] = await Promise.all([
-    supabase.from("courses").select("id, title, slug, status, class:classes(grade)").order("created_at", { ascending: false }),
+    supabase.from("courses").select("id, title, slug, status, class:classes(grade)").eq("created_by", session.userId).order("created_at", { ascending: false }),
     supabase.rpc("get_teacher_student_progress"),
     supabase.rpc("get_teacher_assessment_analytics"),
     supabase.rpc("get_teacher_grading_queue"),
@@ -67,7 +67,7 @@ export default async function TeacherDashboardPage() {
   const first = session.profile.full_name.trim().split(/\s+/)[0];
 
   return (
-    <DashboardShell session={session}>
+    <>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold sm:text-3xl">{first ? `Welcome back, ${first}!` : "Welcome back!"}</h1>
@@ -171,6 +171,6 @@ export default async function TeacherDashboardPage() {
           </CardBody>
         </Card>
       </section>
-    </DashboardShell>
+    </>
   );
 }

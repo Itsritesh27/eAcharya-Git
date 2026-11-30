@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { MessageCircle, LockKeyhole } from "lucide-react";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
 import { DoubtForm, type DoubtCourseOption } from "@/components/doubts/doubt-form";
 import { Alert } from "@/components/ui/alert";
 import { Card, CardBody } from "@/components/ui/card";
@@ -40,7 +40,7 @@ export default async function StudentDoubtsPage({ searchParams }: { searchParams
   const timestampCandidate = typeof params.t === "string" && /^\d{1,5}$/.test(params.t) ? Number(params.t) : NaN;
   const initialTimestampSeconds = lessonId && Number.isInteger(timestampCandidate) && timestampCandidate >= 0 && timestampCandidate <= 86400 ? timestampCandidate : null;
 
-  return <DashboardShell session={session}>
+  return <>
     <div className="flex items-start gap-3">
       <span className="mt-1 rounded-xl bg-brand-50 p-2 text-brand-700"><LockKeyhole className="h-5 w-5" aria-hidden /></span>
       <div><h1 className="text-2xl font-extrabold sm:text-3xl">Private doubts</h1><p className="mt-1 max-w-2xl text-sm text-forest-600">Send a question directly to the teacher of a published course. Only you and that teacher can read the message and reply.</p></div>
@@ -61,7 +61,7 @@ export default async function StudentDoubtsPage({ searchParams }: { searchParams
           </div>
         </li>)}</ol>}
     </section>
-  </DashboardShell>;
+  </>;
 }
 
 function formatTimestamp(seconds: number): string { const h = Math.floor(seconds / 3600); const m = Math.floor((seconds % 3600) / 60); const s = seconds % 60; return h > 0 ? `${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}` : `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`; }

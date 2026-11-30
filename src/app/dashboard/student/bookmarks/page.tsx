@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Bookmark, MonitorPlay } from "lucide-react";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
 import { BookmarkButton } from "@/components/learning/bookmark-button";
 import { ResourceIcon, RESOURCE_TYPE_INFO } from "@/components/resources/resource-icon";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -16,7 +16,7 @@ export default async function BookmarksPage() {
   const bookmarks = await getBookmarks(session.userId, 100);
 
   return (
-    <DashboardShell session={session}>
+    <>
       <h1 className="text-2xl font-extrabold sm:text-3xl">Bookmarks</h1>
       <p className="mt-1 text-forest-600">Lessons and resources you saved for later.</p>
 
@@ -66,6 +66,6 @@ export default async function BookmarksPage() {
           </ul>
         )}
       </div>
-    </DashboardShell>
+    </>
   );
 }

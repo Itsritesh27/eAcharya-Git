@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
 import { ResourceLibrary } from "@/components/resources/resource-library";
 import { requireRole } from "@/lib/auth/session";
 
@@ -14,8 +14,8 @@ export default async function StudentResourcesPage({
   const session = await requireRole("student");
   const params = await searchParams;
   return (
-    <DashboardShell session={session}>
+    <>
       <ResourceLibrary basePath="/dashboard/student/resources" params={params} userId={session.userId} />
-    </DashboardShell>
+    </>
   );
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AlertTriangle, Video } from "lucide-react";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
 import { SectionHeading } from "@/components/dashboard/welcome";
 import { SessionCard } from "@/components/live/session-card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -17,7 +17,7 @@ export default async function StudentLivePage() {
   const past = sessions.filter((s) => s.status === "ended").slice(0, 10);
 
   return (
-    <DashboardShell session={session}>
+    <>
       <h1 className="text-2xl font-extrabold sm:text-3xl">Live Classes</h1>
       <p className="mt-1 text-forest-600">Classes for the courses you are enrolled in. The Join button appears 10 minutes before the start.</p>
 
@@ -43,6 +43,6 @@ export default async function StudentLivePage() {
           <ul className="space-y-3">{past.map((s) => <SessionCard key={s.id} session={s} role="student" />)}</ul>
         </section>
       )}
-    </DashboardShell>
+    </>
   );
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BookX } from "lucide-react";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
 import { SectionHeading } from "@/components/dashboard/welcome";
 import { CourseCard } from "@/components/curriculum/course-card";
 import { EnrollButton } from "@/components/learning/enroll-button";
@@ -21,7 +21,7 @@ export default async function StudentCoursesPage() {
   const available = all.filter((c) => !enrolledIds.has(c.id));
 
   return (
-    <DashboardShell session={session}>
+    <>
       <h1 className="text-2xl font-extrabold sm:text-3xl">My Courses</h1>
       <p className="mt-1 text-forest-600">Courses you are enrolled in, and more to explore.</p>
 
@@ -72,6 +72,6 @@ export default async function StudentCoursesPage() {
           </ul>
         )}
       </section>
-    </DashboardShell>
+    </>
   );
 }

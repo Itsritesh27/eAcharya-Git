@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AlertTriangle, GraduationCap } from "lucide-react";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { requireRole } from "@/lib/auth/session";
@@ -28,7 +28,7 @@ export default async function TeacherStudentsPage() {
   const rows = (Array.isArray(data) ? data : []) as Row[];
 
   return (
-    <DashboardShell session={session}>
+    <>
       <h1 className="text-2xl font-extrabold sm:text-3xl">Students</h1>
       <p className="mt-1 text-forest-600">Learners enrolled in your courses, with their assessment progress.</p>
 
@@ -74,6 +74,6 @@ export default async function TeacherStudentsPage() {
           </Card>
         )}
       </div>
-    </DashboardShell>
+    </>
   );
 }

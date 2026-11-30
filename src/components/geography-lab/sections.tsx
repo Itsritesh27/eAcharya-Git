@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  ArrowRight, Clock, CloudSun, Compass, Database, Footprints, Layers, LogIn, Map, Target, Users, type LucideIcon,
+  ArrowRight, Clock, CloudSun, Compass, Database, Footprints, Layers, LogIn, Map, Target, Users, Flag, Trophy, type LucideIcon,
 } from "lucide-react";
 import { GlobeIllustration } from "@/components/landing/globe-illustration";
 import { ButtonLink } from "@/components/ui/button";
@@ -27,8 +27,8 @@ export function LabHero() {
             Classes 9 to 12.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <ButtonLink href="/geography-lab/geo-detective" size="lg">
-              <Compass className="h-4 w-4" aria-hidden /> Play Geo Detective <ArrowRight className="h-4 w-4" aria-hidden />
+            <ButtonLink href="#games" size="lg">
+              <Trophy className="h-4 w-4" aria-hidden /> Explore games <ArrowRight className="h-4 w-4" aria-hidden />
             </ButtonLink>
             <ButtonLink href="#activities" variant="secondary" size="lg">Browse activities</ButtonLink>
             <ButtonLink href="#tools" variant="ghost" size="lg">See lab tools</ButtonLink>
@@ -36,6 +36,60 @@ export function LabHero() {
         </div>
         <GlobeIllustration className="mx-auto h-auto w-full max-w-xs sm:max-w-sm" />
       </div>
+    </section>
+  );
+}
+
+export function GamesSection() {
+  const games = [
+    {
+      title: "Geo Detective",
+      description: "Solve India-focused geography mysteries using clues, maps and geographical reasoning.",
+      href: "/geography-lab/geo-detective",
+      icon: Compass,
+      detail: "14 map-based missions",
+    },
+    {
+      title: "Flag Challenge",
+      description: "Identify country flags, earn points and progress from familiar countries to smaller states and island nations.",
+      href: "/geography-lab/flag-challenge",
+      icon: Flag,
+      detail: "4 levels · 32 questions",
+    },
+  ];
+
+  return (
+    <section id="games" aria-labelledby="games-heading" className="container-page scroll-mt-20 py-12">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-sm font-bold uppercase tracking-wide text-brand-700">Play and learn</p>
+          <h2 id="games-heading" className="mt-1 text-2xl font-extrabold sm:text-3xl">Games</h2>
+          <p className="mt-1 max-w-3xl text-forest-600">Build geographical knowledge through short, interactive challenges.</p>
+        </div>
+        <span className="rounded-full bg-sage-100 px-3 py-1 text-xs font-semibold text-forest-700">2 games available</span>
+      </div>
+      <ul className="mt-6 grid gap-4 md:grid-cols-2">
+        {games.map((game) => {
+          const Icon = game.icon;
+          return (
+            <li key={game.href}>
+              <Card className="h-full transition hover:-translate-y-0.5 hover:shadow-lift">
+                <CardBody className="flex h-full flex-col p-6">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-700">
+                    <Icon className="h-6 w-6" aria-hidden />
+                  </span>
+                  <h3 className="mt-4 text-xl font-extrabold text-forest-950">{game.title}</h3>
+                  <p className="mt-2 flex-1 text-sm leading-6 text-forest-600">{game.description}</p>
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                    <span className="text-xs font-semibold text-forest-500">{game.detail}</span>
+                    <ButtonLink href={game.href}>Play game <ArrowRight className="h-4 w-4" aria-hidden /></ButtonLink>
+                  </div>
+                </CardBody>
+              </Card>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }
@@ -160,34 +214,50 @@ export function ActivityGrid({ activities, selected }: { activities: readonly La
   );
 }
 
-export function ProgressPanel({ role }: { role: Role | null }) {
+type GameAttemptSummary = { id: string; game_key: string; score: number; max_score: number; created_at: string };
+
+export function ProgressPanel({ role, attempts = [], attemptsUnavailable = false }: {
+  role: Role | null;
+  attempts?: readonly GameAttemptSummary[];
+  attemptsUnavailable?: boolean;
+}) {
   return (
     <section aria-labelledby="prog-h" className="container-page pb-12">
       <h2 id="prog-h" className="text-2xl font-extrabold sm:text-3xl">
-        {role === "student" ? "Your lab progress" : role ? "Teacher view" : "Track your progress"}
+        {role === "student" ? "Your game progress" : role ? "Activity reporting" : "Track your progress"}
       </h2>
       <div className="mt-4">
         {role === null && (
           <Card><CardBody className="flex flex-wrap items-center justify-between gap-4">
-            <p className="text-forest-700">Sign in to see your progress on lab activities.</p>
-            <ButtonLink href="/sign-in?next=%2Fgeography-lab" variant="secondary">
-              <LogIn className="h-4 w-4" aria-hidden /> Sign in
-            </ButtonLink>
+            <p className="text-forest-700">Sign in to save game results and review your learning progress.</p>
+            <ButtonLink href="/sign-in?next=%2Fgeography-lab" variant="secondary"><LogIn className="h-4 w-4" aria-hidden /> Sign in</ButtonLink>
           </CardBody></Card>
         )}
         {role === "student" && (
-          <EmptyState
-            icon={Footprints}
-            title="Activity progress is kept on this device only"
-            description="Practical drafts are saved in your browser and are not uploaded or tracked on the server yet, so there is no shared progress to show here. Open an activity to continue a draft. Your lesson progress is on your dashboard."
-          />
+          <Card><CardBody>
+            {attemptsUnavailable ? (
+              <p className="text-sm text-amber-800">Game progress synchronisation is not available yet. The database migration must be applied by the platform administrator.</p>
+            ) : attempts.length === 0 ? (
+              <p className="text-sm text-forest-600">Your completed games will appear here. Start Geo Detective or Flag Challenge to record your first result.</p>
+            ) : (
+              <ul className="divide-y divide-sage-100">
+                {attempts.map((attempt) => (
+                  <li key={attempt.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                    <div>
+                      <p className="font-semibold text-forest-950">{attempt.game_key === "flag_challenge" ? "Flag Challenge" : "Geo Detective"}</p>
+                      <p className="text-xs text-forest-500">{new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(new Date(attempt.created_at))}</p>
+                    </div>
+                    <span className="rounded-full bg-sage-100 px-3 py-1 text-sm font-bold text-forest-800">{attempt.score} / {attempt.max_score}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardBody></Card>
         )}
         {(role === "teacher" || role === "admin") && (
           <Card><CardBody className="flex flex-wrap items-center justify-between gap-4">
-            <p className="max-w-xl text-forest-700">
-              Tools for assigning lab activities and reviewing student practical work are not available yet: they need the proposed database tables, which have not been approved or applied. Student drafts stay on each student&apos;s own device.
-            </p>
-            <ButtonLink href={`/dashboard/${role}`} variant="secondary">Go to my dashboard</ButtonLink>
+            <p className="max-w-xl text-sm text-forest-700">{role === "admin" ? "Review formative game attempts across the platform." : "Review attempts from students enrolled in courses assigned to you."} Practice scores are not graded assessment results.</p>
+            <ButtonLink href={role === "admin" ? "/dashboard/admin/activities" : "/dashboard/teacher/analytics"} variant="secondary">Open activity reports</ButtonLink>
           </CardBody></Card>
         )}
       </div>

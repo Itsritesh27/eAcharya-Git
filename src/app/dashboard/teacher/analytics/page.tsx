@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { BarChart3, ShieldAlert } from "lucide-react";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
 import { AssessmentAnalytics, type AssessmentAnalyticsRow } from "@/components/reports/assessment-analytics";
 import { AdvancedAssessmentAnalytics, type QuestionAnalysisRow, type StudentProgressRow } from "@/components/reports/advanced-assessment-analytics";
 import { Card, CardBody } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
+import { LearningGameAnalytics, type LearningGameAttemptRow } from "@/components/reports/learning-game-analytics";
 import { EmptyState } from "@/components/ui/empty-state";
 import { requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -16,10 +18,11 @@ export default async function TeacherAnalyticsPage() {
   const supabase = await createClient();
   // Base and advanced analytics are independent: missing advanced RPCs should not
   // break the existing assessment summary cards.
-  const [baseResult, studentResult, questionResult] = await Promise.all([
+  const [baseResult, studentResult, questionResult, gameResult] = await Promise.all([
     supabase.rpc("get_teacher_assessment_analytics"),
     supabase.rpc("get_teacher_student_progress"),
     supabase.rpc("get_teacher_question_analysis"),
+    supabase.rpc("get_teacher_game_attempts", { p_limit: 50 }),
   ]);
   const { data, error } = baseResult;
   const rows = (Array.isArray(data) ? data : []) as AssessmentAnalyticsRow[];
@@ -27,6 +30,7 @@ export default async function TeacherAnalyticsPage() {
   const evaluatedAt = new Date().toISOString();
   const studentRows = (Array.isArray(studentResult.data) ? studentResult.data : []) as StudentProgressRow[];
   const questionRows = (Array.isArray(questionResult.data) ? questionResult.data : []) as QuestionAnalysisRow[];
+  const gameRows = (Array.isArray(gameResult.data) ? gameResult.data : []) as LearningGameAttemptRow[];
 
   if (error) {
     // Keep the database message out of the browser; the code is enough to
@@ -39,18 +43,13 @@ export default async function TeacherAnalyticsPage() {
   if (questionResult.error) {
     console.error("[teacher-analytics] question analysis RPC failed", { code: questionResult.error.code });
   }
+  if (gameResult.error) {
+    console.error("[teacher-analytics] learning game RPC failed", { code: gameResult.error.code });
+  }
 
   return (
-    <DashboardShell session={session}>
-      <div className="mb-8 flex items-start gap-3">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-brand-700">
-          <BarChart3 className="h-6 w-6" aria-hidden />
-        </span>
-        <div>
-          <h1 className="text-2xl font-extrabold sm:text-3xl">Assessment Analytics &amp; Reports</h1>
-          <p className="mt-1 text-forest-600">View assessment reports, submission totals, grading progress, average marks and result availability across your courses.</p>
-        </div>
-      </div>
+    <>
+      <PageHeader eyebrow="Teacher workspace" title="Analytics & reports" description="Review assessment results, grading progress and formative Geography Lab practice activity for students in your assigned courses." />
       {error ? (
         <Card>
           <CardBody>
@@ -74,7 +73,11 @@ export default async function TeacherAnalyticsPage() {
         studentError={Boolean(studentResult.error)}
         questionError={Boolean(questionResult.error)}
       />
-      <p className="mt-6 text-xs text-forest-500">Reports and analytics use the same assessment data and are scoped by database permissions to courses available to the signed-in teacher. Average scores exclude answers awaiting grading.</p>
-    </DashboardShell>
+      <section className="mt-10 space-y-3" aria-labelledby="game-activity-heading">
+        <div><h2 id="game-activity-heading" className="text-xl font-extrabold">Geography Lab practice</h2><p className="mt-1 text-sm text-forest-600">Formative game attempts from students enrolled in courses assigned to you. These are not graded assessments.</p></div>
+        {gameResult.error ? <Card><CardBody><p className="text-sm text-amber-800">Game activity reporting is not available until the platform activity migration is applied.</p></CardBody></Card> : <LearningGameAnalytics rows={gameRows} emptyText="No Geography Lab game attempts from your assigned students yet." />}
+      </section>
+      <p className="mt-6 text-xs text-forest-500">Assessment reports exclude answers awaiting grading. Game scores are practice records and must not be used as formal grades.</p>
+    </>
   );
 }

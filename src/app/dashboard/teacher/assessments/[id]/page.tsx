@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
 import { AssessmentEditor } from "@/components/assessments/assessment-editor";
 import { requireRole } from "@/lib/auth/session";
 import { fetchOwnedAssessment, getTeacherCourses, loadEditorQuestions } from "@/lib/assessments/data";
@@ -40,7 +40,7 @@ export default async function EditAssessmentPage({
   const tab = sp.tab === "preview" || sp.tab === "settings" ? sp.tab : "questions";
 
   return (
-    <DashboardShell session={session}>
+    <>
       <Link href="/dashboard/teacher/assessments" className="mb-4 inline-block text-sm font-semibold text-brand-700 hover:underline">
         ← All assessments
       </Link>
@@ -52,6 +52,6 @@ export default async function EditAssessmentPage({
         openPublish={sp.publish === "1"}
         initialTab={tab}
       />
-    </DashboardShell>
+    </>
   );
 }

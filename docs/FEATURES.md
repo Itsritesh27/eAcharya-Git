@@ -23,3 +23,8 @@ The geography lab includes map/coordinate, thematic mapping, climate and populat
 ## Video, resources, multilingual content and live classes
 
 These features depend on the configured Supabase schema and external providers. Video/resource files must be served with access rules appropriate to the content; don't make a private bucket public as a performance workaround. Check storage policies, signed URL behavior, provider configuration and role permissions after changes.
+
+## Country Flag Challenge
+
+The Geography Lab includes a four-level country-flag quiz at `/geography-lab/flag-challenge`.
+Each level presents eight questions with four country-name options. Difficulty progresses from globally familiar countries to regional countries and then smaller island and microstates. Correct answers earn 100 points; the next level unlocks after the current level's eight questions. Flag images are served from FlagCDN at runtime. The game currently keeps score in the active browser session and does not sync results to teacher reports.

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AlertTriangle, Video } from "lucide-react";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
 import { SectionHeading } from "@/components/dashboard/welcome";
 import { ScheduleForm } from "@/components/live/schedule-form";
 import { SessionCard } from "@/components/live/session-card";
@@ -20,7 +20,7 @@ export default async function TeacherLivePage() {
   const past = sessions.filter((s) => s.status === "ended" || s.status === "cancelled");
 
   return (
-    <DashboardShell session={session}>
+    <>
       <h1 className="text-2xl font-extrabold sm:text-3xl">Live Classes</h1>
       <p className="mt-1 text-forest-600">Schedule a class for one of your courses. Enrolled students join right here on eAcharya.</p>
 
@@ -57,6 +57,6 @@ export default async function TeacherLivePage() {
           <ul className="space-y-3">{past.map((s) => <SessionCard key={s.id} session={s} role="teacher" />)}</ul>
         </section>
       )}
-    </DashboardShell>
+    </>
   );
 }

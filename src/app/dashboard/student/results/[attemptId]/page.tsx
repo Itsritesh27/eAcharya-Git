@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Clock3, FileCheck2, LockKeyhole } from "lucide-react";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
 import { Card, CardBody } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { requireRole } from "@/lib/auth/session";
@@ -52,7 +52,7 @@ export default async function StudentResultDetailPage({ params }: { params: Prom
     detail = (Array.isArray(response.data) ? response.data : []) as DetailRow[];
   }
 
-  return <DashboardShell session={session}>
+  return <>
     <div className="mb-6"><Link href="/dashboard/student/results" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:underline"><ArrowLeft className="h-4 w-4" aria-hidden /> Back to my results</Link></div>
     {error ? <Card><CardBody><h1 className="text-xl font-bold">Results are temporarily unavailable</h1><p className="mt-2 text-sm text-forest-600">Please try again later.</p></CardBody></Card>
       : !result ? <EmptyState icon={LockKeyhole} title="Result not found" description="This result is unavailable or does not belong to your account." />
@@ -68,5 +68,5 @@ export default async function StudentResultDetailPage({ params }: { params: Prom
           <section><h2 className="mb-3 text-xl font-bold">Question-wise feedback</h2>{detailError ? <Card><CardBody><p className="text-sm text-forest-600">Question feedback is temporarily unavailable.</p></CardBody></Card> : detail.length === 0 ? <EmptyState icon={FileCheck2} title="No question feedback available" description="Question-wise feedback may not be enabled for this assessment, or no details have been released." /> : <div className="space-y-3">{detail.map((item) => <Card key={item.question_id}><CardBody><div className="flex flex-wrap justify-between gap-3"><h3 className="font-semibold">Question {item.position + 1}: {item.question_text}</h3><span className="text-sm font-semibold">{formatMarks(item.awarded_marks)} / {formatMarks(item.max_marks)}</span></div>{item.feedback && <p className="mt-3 whitespace-pre-wrap text-sm text-forest-700">{item.feedback}</p>}<p className="mt-2 text-xs capitalize text-forest-500">{item.status.replaceAll("_", " ")}</p></CardBody></Card>)}</div>}</section>
         </>}
       </>}
-  </DashboardShell>;
+  </>;
 }

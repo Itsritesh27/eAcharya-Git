@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, BookOpen, BookX, CalendarClock, CheckCircle2, ClipboardList, LineChart, PlayCircle, type LucideIcon } from "lucide-react";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
 import { CourseCard } from "@/components/curriculum/course-card";
 import { LandscapeArt, type LandscapeVariant } from "@/components/landing/landscape-art";
 import { ProgressBar } from "@/components/learning/progress-bar";
 import { buttonClasses } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { requireRole } from "@/lib/auth/session";
 import { listStudentAssessments, type StudentAssessment } from "@/lib/assessments/student-data";
@@ -39,11 +40,12 @@ export default async function StudentDashboardPage() {
   const session = await timed("requireRole total", () => requireRole("student"));
   const supabase = await createClient();
 
-  const [enrolled, recent, assessments, results] = await Promise.all([
+  const [enrolled, recent, assessments, results, gameAttemptsResult] = await Promise.all([
     timed("getEnrolledCourses", () => getEnrolledCourses(session.userId)),
     timed("getRecentLessons", () => getRecentLessons(session.userId, 5)),
     timed("listStudentAssessments", () => listStudentAssessments()).catch(() => [] as StudentAssessment[]),
     timed("rpc get_my_results", () => supabase.rpc("get_my_results")).then((r) => (Array.isArray(r.data) ? r.data : []) as { assessment_id: string; percentage: number | null }[]),
+    timed("activity attempts", () => supabase.from("activity_attempts").select("id, game_key, score, max_score, created_at").eq("student_id", session.userId).order("created_at", { ascending: false }).limit(4)),
   ]);
 
   const overall = combineProgress(enrolled.map((e) => e.progress));
@@ -54,13 +56,13 @@ export default async function StudentDashboardPage() {
   const upcoming = assessments.filter((a) => a.availability !== "closed" && !doneIds.has(a.id));
   const scored = results.map((r) => r.percentage).filter((p): p is number => typeof p === "number");
   const avg = scored.length ? Math.round(scored.reduce((a, b) => a + b, 0) / scored.length) : null;
+  const gameAttempts = (gameAttemptsResult.data ?? []) as { id: string; game_key: string; score: number; max_score: number; created_at: string }[];
 
   const first = session.profile.full_name.trim().split(/\s+/)[0];
 
   return (
-    <DashboardShell session={session}>
-      <h1 className="text-2xl font-extrabold sm:text-3xl">{first ? `Welcome back, ${first}!` : "Welcome back!"}</h1>
-      <p className="mt-1 text-forest-600">Continue your learning journey and explore the fascinating worlds of Geography and Economics.</p>
+    <>
+      <PageHeader eyebrow="Student dashboard" title={first ? `Welcome back, ${first}!` : "Welcome back!"} description="Continue your lessons, check upcoming assessments and keep track of your learning progress." />
 
       <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Your summary">
         <Stat icon={CheckCircle2} value={String(overall.completed)} label="Lessons completed" tone="bg-brand-50 text-brand-700" />
@@ -136,6 +138,18 @@ export default async function StudentDashboardPage() {
         </Card>
       </div>
 
+      <section aria-labelledby="game-progress-h" className="mt-8">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <div><h2 id="game-progress-h" className="text-lg font-bold">Geography Lab progress</h2><p className="text-sm text-forest-600">Your most recent game results.</p></div>
+          <Link href="/geography-lab#games" className="text-sm font-semibold text-brand-700 hover:underline">Explore games</Link>
+        </div>
+        <Card><CardBody>
+          {gameAttemptsResult.error ? <p className="text-sm text-amber-800">Game progress sync is not available yet. The platform administrator must apply the learning activity migration.</p> : gameAttempts.length === 0 ? <p className="text-sm text-forest-600">Your completed Geo Detective and Flag Challenge results will appear here.</p> : (
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{gameAttempts.map((attempt) => <li key={attempt.id} className="rounded-xl bg-sage-50 p-3"><p className="text-sm font-semibold">{attempt.game_key === "flag_challenge" ? "Flag Challenge" : "Geo Detective"}</p><p className="mt-1 text-lg font-extrabold text-brand-700">{attempt.score} / {attempt.max_score}</p><p className="text-xs text-forest-500">{dateFmt.format(new Date(attempt.created_at))}</p></li>)}</ul>
+          )}
+        </CardBody></Card>
+      </section>
+
       <section aria-labelledby="courses-h" className="mt-8">
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 id="courses-h" className="text-lg font-bold">My enrolled courses</h2>
@@ -158,6 +172,6 @@ export default async function StudentDashboardPage() {
           </ul>
         )}
       </section>
-    </DashboardShell>
+    </>
   );
 }

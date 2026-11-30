@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ClipboardList, Plus } from "lucide-react";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
 import { AssessmentList } from "@/components/assessments/assessment-list";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -16,7 +16,7 @@ export default async function TeacherAssessmentsPage() {
   const items = await listTeacherAssessments(session.userId);
 
   return (
-    <DashboardShell session={session}>
+    <>
       <div className="mb-8 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold sm:text-3xl">Assessments</h1>
@@ -36,6 +36,6 @@ export default async function TeacherAssessmentsPage() {
       ) : (
         <AssessmentList items={items} />
       )}
-    </DashboardShell>
+    </>
   );
 }

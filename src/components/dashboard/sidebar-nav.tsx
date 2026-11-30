@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils/cn";
 import {
-  Award, BarChart3, Bookmark, BookOpen, ClipboardList, FilePlus2, Flag, GraduationCap, LayoutDashboard,
-  Library, Map, MessagesSquare, MonitorPlay, Settings, Shield, TrendingUp, UserRound, Users, Video,
+  Activity, Award, BarChart3, Bookmark, BookOpen, ChartNoAxesCombined, ClipboardList, FileClock, Flag, Globe2,
+  GraduationCap, LayoutDashboard, Library, MessagesSquare, MonitorPlay, Users, Video,
   type LucideIcon,
 } from "lucide-react";
 import type { NavIconName, NavSection } from "./nav-config";
@@ -13,8 +13,8 @@ import type { NavIconName, NavSection } from "./nav-config";
 // Icons are resolved here, inside the client component, because component
 // functions cannot be passed from a Server Component as props.
 const ICONS: Record<NavIconName, LucideIcon> = {
-  Award, BarChart3, Bookmark, BookOpen, ClipboardList, FilePlus2, Flag, GraduationCap, LayoutDashboard,
-  Library, Map, MessagesSquare, MonitorPlay, Settings, Shield, TrendingUp, UserRound, Users, Video,
+  Activity, Award, BarChart3, Bookmark, BookOpen, ChartNoAxesCombined, ClipboardList, FileClock, Flag, Globe2,
+  GraduationCap, LayoutDashboard, Library, MessagesSquare, MonitorPlay, Users, Video,
 };
 
 export function SidebarNav({ sections, onNavigate }: { sections: NavSection[]; onNavigate?: () => void }) {

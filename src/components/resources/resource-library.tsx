@@ -86,7 +86,7 @@ export async function ResourceLibrary({
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="sm:col-span-2">
             <label htmlFor="q" className="mb-1 block text-xs font-semibold text-forest-700">
-              Search title or description
+              Search resources
             </label>
             <input
               id="q"
@@ -94,7 +94,7 @@ export async function ResourceLibrary({
               type="search"
               defaultValue={filters.q}
               maxLength={60}
-              placeholder="e.g. monsoon"
+              placeholder="Search notes, worksheets or topics"
               className={selectClass}
             />
           </div>
@@ -105,80 +105,61 @@ export async function ResourceLibrary({
             <select id="grade" name="grade" defaultValue={filters.grade ?? ""} className={selectClass}>
               <option value="">All classes</option>
               {options.grades.map((g) => (
-                <option key={g} value={g}>
-                  Class {g}
-                </option>
+                <option key={g} value={g}>Class {g}</option>
               ))}
             </select>
           </div>
           <div>
             <label htmlFor="type" className="mb-1 block text-xs font-semibold text-forest-700">
-              Type
+              Resource type
             </label>
             <select id="type" name="type" defaultValue={filters.type ?? ""} className={selectClass}>
               <option value="">All types</option>
               {RESOURCE_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {RESOURCE_TYPE_INFO[t].label}
-                </option>
+                <option key={t} value={t}>{RESOURCE_TYPE_INFO[t].label}</option>
               ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="course" className="mb-1 block text-xs font-semibold text-forest-700">
-              Course
-            </label>
-            <select id="course" name="course" defaultValue={filters.courseId ?? ""} className={selectClass}>
-              <option value="">All courses</option>
-              {options.courses.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.title}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="unit" className="mb-1 block text-xs font-semibold text-forest-700">
-              Unit
-            </label>
-            <select
-              id="unit"
-              name="unit"
-              defaultValue={filters.unitId ?? ""}
-              disabled={!filters.courseId}
-              className={selectClass}
-            >
-              <option value="">{filters.courseId ? "All units" : "Choose a course first"}</option>
-              {options.units.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.title}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="topic" className="mb-1 block text-xs font-semibold text-forest-700">
-              Topic
-            </label>
-            <select id="topic" name="topic" defaultValue={filters.topic ?? ""} className={selectClass}>
-              <option value="">All topics</option>
-              {options.topics.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="sort" className="mb-1 block text-xs font-semibold text-forest-700">
-              Sort by
-            </label>
-            <select id="sort" name="sort" defaultValue={filters.sort} className={selectClass}>
-              <option value="newest">Newest first</option>
-              <option value="title">Title (A–Z)</option>
             </select>
           </div>
         </div>
+
+        <details
+          className="mt-3 rounded-xl border border-sage-200 bg-sage-50/70 px-3 py-2"
+          open={Boolean(filters.courseId || filters.unitId || filters.topic || filters.sort !== "newest")}
+        >
+          <summary className="cursor-pointer list-none py-1 text-sm font-semibold text-forest-800 [&::-webkit-details-marker]:hidden">
+            More filters <span className="ml-1 text-xs font-normal text-forest-500">Course, unit, topic and sorting</span>
+          </summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <label htmlFor="course" className="mb-1 block text-xs font-semibold text-forest-700">Course</label>
+              <select id="course" name="course" defaultValue={filters.courseId ?? ""} className={selectClass}>
+                <option value="">All courses</option>
+                {options.courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="unit" className="mb-1 block text-xs font-semibold text-forest-700">Unit</label>
+              <select id="unit" name="unit" defaultValue={filters.unitId ?? ""} disabled={!filters.courseId} className={selectClass}>
+                <option value="">{filters.courseId ? "All units" : "Choose a course first"}</option>
+                {options.units.map((u) => <option key={u.id} value={u.id}>{u.title}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="topic" className="mb-1 block text-xs font-semibold text-forest-700">Topic</label>
+              <select id="topic" name="topic" defaultValue={filters.topic ?? ""} className={selectClass}>
+                <option value="">All topics</option>
+                {options.topics.map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="sort" className="mb-1 block text-xs font-semibold text-forest-700">Sort by</label>
+              <select id="sort" name="sort" defaultValue={filters.sort} className={selectClass}>
+                <option value="newest">Newest first</option>
+                <option value="title">Title (A–Z)</option>
+              </select>
+            </div>
+          </div>
+        </details>
         <div className="mt-4 flex flex-wrap gap-3">
           <Button type="submit" size="sm">
             Apply filters
