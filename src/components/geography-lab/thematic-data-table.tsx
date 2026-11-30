@@ -28,6 +28,8 @@ export function ThematicDataTable({
   const [filter, setFilter] = useState<Filter>("all");
   const [limit, setLimit] = useState(PAGE);
 
+  const hasYear = series.records.some((record) => record.year !== null);
+
   const rows = useMemo(() => {
     let list = series.records.slice();
     if (filter === "mapped") list = list.filter((r) => r.status === "ok" && (r.featureIndex !== null || r.lat !== null));
@@ -64,12 +66,13 @@ export function ThematicDataTable({
             <tr>
               <th scope="col" className="px-3 py-2">Region / place</th>
               <th scope="col" className="px-3 py-2 text-right">Value{unit ? ` (${unit})` : ""}</th>
+              {hasYear && <th scope="col" className="px-3 py-2 text-right">Year</th>}
               <th scope="col" className="px-3 py-2">Status</th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 && (
-              <tr><td colSpan={3} className="px-3 py-6 text-center text-forest-600">No rows to show.</td></tr>
+              <tr><td colSpan={hasYear ? 4 : 3} className="px-3 py-6 text-center text-forest-600">No rows to show.</td></tr>
             )}
             {rows.slice(0, limit).map((r) => {
               const st = statusText(r, hasRegionColumn);
@@ -85,6 +88,7 @@ export function ThematicDataTable({
                     ) : <span className="font-medium">{r.label}</span>}
                   </td>
                   <td className="px-3 py-1.5 text-right font-mono">{r.value !== null ? formatNumber(r.value) : <span className="text-forest-500">{r.raw.trim() || "—"}</span>}</td>
+                  {hasYear && <td className="px-3 py-1.5 text-right text-forest-600">{r.year ?? "—"}</td>}
                   <td className={cn("px-3 py-1.5 text-xs", st.bad ? "font-semibold text-danger-700" : "text-forest-600")}>{st.text}</td>
                 </tr>
               );

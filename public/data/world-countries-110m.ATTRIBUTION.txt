@@ -1,14 +1,19 @@
-world-countries-110m.geojson
+Country boundary source: Natural Earth, 1:110m Cultural Vectors, Admin 0 - Countries (v5.x),
+https://www.naturalearthdata.com/downloads/110m-cultural-vectors/
+Redistributed at https://github.com/nvkelso/natural-earth-vector
+Licence: public domain. "Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com."
 
-Source: Natural Earth, 1:110m Cultural Vectors, Admin 0 - Countries (v5.x),
-        https://www.naturalearthdata.com/downloads/110m-cultural-vectors/
-        redistributed at https://github.com/nvkelso/natural-earth-vector
-Licence: Public domain. "Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com."
+India outline: The India feature is replaced by a generalised India-claimed outline derived from
+this project's existing public/maps/india-state-boundaries.svg. The SVG's source metadata is
+SimpleMaps; review the applicable source terms before redistributing the project. The outline
+includes the full Jammu & Kashmir and Ladakh extent as depicted in India's claimed-boundary map
+representation. It is not a universal depiction of disputed borders.
 
-Modifications (see scripts/build-boundaries.mjs): kept a subset of properties, rounded coordinates to
-3 decimals, and added "alat"/"alng", the centroid of each country's largest polygon, used only as an
-approximate anchor for proportional symbols. Boundary geometry is otherwise unchanged.
-"pop" / "popYear" are Natural Earth's POP_EST / POP_YEAR: approximate estimates, not official statistics.
+Modifications (see scripts/build-boundaries.mjs): selected properties are retained, coordinates
+are rounded to 3 decimals, and one symbol anchor point per country is derived from the centroid
+of its largest polygon. The India feature is moved to the end of the FeatureCollection so its
+claimed outline is drawn above overlapping neighbouring-country polygons. The Natural Earth
+features for the other countries are otherwise unchanged.
 
-Natural Earth shows de facto boundaries at a small scale. Boundaries (including disputed areas) may differ
-from those officially recognised by any government. Not for navigation, legal or official use.
+"pop" / "popYear" are Natural Earth's POP_EST / POP_YEAR: approximate estimates, not official
+statistics. The India outline is for educational display, not navigation, legal or official use.

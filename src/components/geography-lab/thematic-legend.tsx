@@ -9,6 +9,7 @@ export interface LegendProps {
   unit: string;
   synthetic: boolean;
   source: string;
+  sourceUrl?: string;
   noteLines: string[];
   /** graduated */
   classification: Classification | null;
@@ -76,7 +77,10 @@ export function ThematicLegend(p: LegendProps) {
         </p>
       )}
       {p.noteLines.map((n) => <p key={n} className="mt-2 text-xs text-forest-600">{n}</p>)}
-      <p className="mt-3 border-t border-sage-200 pt-2 text-xs text-forest-600"><span className="font-semibold">Source:</span> {p.source}</p>
+      <p className="mt-3 border-t border-sage-200 pt-2 text-xs text-forest-600">
+        <span className="font-semibold">Source:</span> {p.source}
+        {p.sourceUrl && <> <a href={p.sourceUrl} target="_blank" rel="noreferrer" className="font-semibold text-brand-700 underline">View indicator metadata</a></>}
+      </p>
     </div>
   );
 }

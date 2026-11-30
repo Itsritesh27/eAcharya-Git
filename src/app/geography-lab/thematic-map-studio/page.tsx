@@ -15,7 +15,7 @@ export default function ThematicMapStudioPage() {
         </Link>
         <h1 className="mt-3 text-3xl font-extrabold sm:text-4xl">Thematic Map Studio</h1>
         <p className="mt-2 max-w-2xl text-forest-600">
-          Turn a table of numbers into a map. Pick a starter dataset or import your own CSV, then shade countries by value, group values into classes, or draw proportional symbols.
+          Turn a table of numbers into a map. Choose from ten World Bank indicators across population, society, development, climate and energy, or import your own CSV. Then shade countries by value, group values into classes, or draw proportional symbols.
         </p>
         <div className="mt-6">
           <ThematicStudio />

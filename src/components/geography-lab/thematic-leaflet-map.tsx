@@ -198,6 +198,12 @@ export default function ThematicLeafletMap(props: Props) {
       }
       if ((selected || hover) && "bringToFront" in l) (l as L.Path).bringToFront();
     });
+    // India is intentionally stored last in the GeoJSON; bring it forward again
+    // after hover/selection changes so overlapping de-facto polygons cannot cover
+    // the India-claimed Jammu & Kashmir / Ladakh outline.
+    const indiaIndex = h.features?.findIndex((feature) => feature.properties.iso3 === "IND") ?? -1;
+    const indiaLayer = indiaIndex >= 0 ? layers[indiaIndex] : undefined;
+    if (indiaLayer && "bringToFront" in indiaLayer) (indiaLayer as L.Path).bringToFront();
   }
 
   // Colours / selection changes restyle existing layers instead of rebuilding them.

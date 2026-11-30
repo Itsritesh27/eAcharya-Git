@@ -15,6 +15,7 @@ import { formatNumber } from "@/lib/thematic/numbers";
 import { classColours, DEFAULT_RAMP_ID, getRamp, RAMPS, RAMP_ATTRIBUTION, sampleRamp } from "@/lib/thematic/ramps";
 import { buildSeries, type Dataset, type SeriesRecord } from "@/lib/thematic/series";
 import { buildStarterDatasets, STARTER_IDS } from "@/lib/thematic/starter-datasets";
+import { getWorldBankDatasetDefinition, loadWorldBankDataset, WORLD_BANK_DATASETS } from "@/lib/thematic/world-bank-datasets";
 import type { RegionInfo, SymbolDatum, ThematicCommand, ThematicMapStatus } from "./thematic-leaflet-map";
 import { Pill, SelectField, SyntheticBanner } from "./thematic-controls";
 import { ThematicDataTable } from "./thematic-data-table";
@@ -54,6 +55,10 @@ export function ThematicStudio() {
 
   // ---- selections
   const [uploaded, setUploaded] = useState<Dataset | null>(null);
+  const [worldBankDataset, setWorldBankDataset] = useState<Dataset | null>(null);
+  const [worldBankLoadingId, setWorldBankLoadingId] = useState<string | null>(null);
+  const [worldBankError, setWorldBankError] = useState<string | null>(null);
+  const [worldBankAttempt, setWorldBankAttempt] = useState(0);
   const [datasetId, setDatasetId] = useState("");
   const [indicatorCol, setIndicatorCol] = useState<number | null>(null);
   const [mapType, setMapType] = useState<MapType>(DEFAULTS.mapType);
@@ -77,8 +82,39 @@ export function ThematicStudio() {
     return () => { window.removeEventListener("online", u); window.removeEventListener("offline", u); };
   }, []);
 
-  const datasets = useMemo(() => [...starters, ...(uploaded ? [uploaded] : [])], [starters, uploaded]);
+  useEffect(() => {
+    const definition = getWorldBankDatasetDefinition(datasetId);
+    if (!definition) {
+      setWorldBankDataset(null);
+      setWorldBankLoadingId(null);
+      setWorldBankError(null);
+      return;
+    }
+
+    const controller = new AbortController();
+    setWorldBankDataset(null);
+    setWorldBankLoadingId(datasetId);
+    setWorldBankError(null);
+    loadWorldBankDataset(datasetId, controller.signal)
+      .then((nextDataset) => {
+        if (controller.signal.aborted) return;
+        setWorldBankDataset(nextDataset);
+        setWorldBankLoadingId(null);
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        setWorldBankLoadingId(null);
+        setWorldBankError(error instanceof Error ? error.message : "World Bank data could not be loaded. Please try again.");
+      });
+    return () => controller.abort();
+  }, [datasetId, worldBankAttempt]);
+
+  const datasets = useMemo(
+    () => [...starters, ...(worldBankDataset ? [worldBankDataset] : []), ...(uploaded ? [uploaded] : [])],
+    [starters, worldBankDataset, uploaded],
+  );
   const dataset = datasets.find((d) => d.id === datasetId) ?? null;
+  const worldBankLoading = worldBankLoadingId === datasetId;
   const indicator = dataset ? (dataset.indicators.find((i) => i.column === indicatorCol) ?? dataset.indicators[0]!) : null;
   const unit = indicator?.unit ?? "";
   const ramp = getRamp(rampId);
@@ -154,11 +190,11 @@ export function ThematicStudio() {
       const f = features?.[i];
       if (!f) return null;
       const rec = series.regionRecords.find((r) => r.featureIndex === i);
-      return { title: f.properties.name, value: rec ? withUnit(formatNumber(rec.value as number), unit) : null, rowIndex: rec?.rowIndex ?? null, sub: f.properties.continent };
+      return { title: f.properties.name, value: rec ? withUnit(formatNumber(rec.value as number), unit) : null, rowIndex: rec?.rowIndex ?? null, sub: `${f.properties.continent}${rec?.year ? ` · Data year ${rec.year}` : ""}` };
     }
     const row = Number(selectedKey.slice(2));
     const rec = series.records.find((r) => r.rowIndex === row);
-    return rec ? { title: rec.label, value: withUnit(formatNumber(rec.value as number), unit), rowIndex: rec.rowIndex, sub: rec.positionSource === "region" ? "Symbol placed at an approximate centre of the region" : `Latitude ${rec.lat?.toFixed(3)}, longitude ${rec.lng?.toFixed(3)}` } : null;
+    return rec ? { title: rec.label, value: withUnit(formatNumber(rec.value as number), unit), rowIndex: rec.rowIndex, sub: `${rec.positionSource === "region" ? "Symbol placed at an approximate centre of the region" : `Latitude ${rec.lat?.toFixed(3)}, longitude ${rec.lng?.toFixed(3)}`}${rec.year ? ` · Data year ${rec.year}` : ""}` } : null;
   }, [selectedKey, series, features, unit]);
 
   // ---- actions
@@ -240,7 +276,7 @@ export function ThematicStudio() {
             {bState === "loading" && (
               <div role="status" className="absolute inset-x-0 bottom-3 z-[500] mx-auto w-fit rounded-xl bg-white/95 px-3 py-1.5 text-xs font-medium shadow-card">Loading boundaries…</div>
             )}
-            {!dataset && bState !== "loading" && (
+            {!dataset && !worldBankLoading && !worldBankError && bState !== "loading" && (
               <div className="pointer-events-none absolute inset-0 z-[500] flex items-center justify-center p-4">
                 <div className="pointer-events-auto max-w-sm rounded-card bg-white/95 p-5 text-center shadow-lift">
                   <Layers className="mx-auto h-8 w-8 text-brand-700" aria-hidden />
@@ -274,10 +310,17 @@ export function ThematicStudio() {
               <SelectField label="Dataset" value={datasetId} onChange={chooseDataset} disabled={bState === "loading" && !uploaded}>
                 <option value="">Choose a dataset…</option>
                 {starters.length > 0 && (
-                  <optgroup label="Starter datasets">
+                  <optgroup label="Starter examples">
                     {starters.map((d) => <option key={d.id} value={d.id}>{d.title}</option>)}
                   </optgroup>
                 )}
+                {[...new Set(WORLD_BANK_DATASETS.map((d) => d.category))].map((category) => (
+                  <optgroup key={category} label={`${category} · World Bank`}>
+                    {WORLD_BANK_DATASETS.filter((d) => d.category === category).map((d) => (
+                      <option key={d.id} value={d.id}>{d.title}</option>
+                    ))}
+                  </optgroup>
+                ))}
                 {uploaded && <optgroup label="Your data"><option value={uploaded.id}>{uploaded.title}</option></optgroup>}
               </SelectField>
               {dataset && indicator && (
@@ -292,14 +335,25 @@ export function ThematicStudio() {
               {dataset ? (
                 <div className="space-y-2 text-sm text-forest-700">
                   <div className="flex flex-wrap gap-1.5">
-                    <Pill tone={dataset.synthetic ? "warn" : "brand"}>{dataset.synthetic ? "Synthetic" : dataset.origin === "upload" ? "Your upload" : "Demonstration data"}</Pill>
+                    <Pill tone={dataset.synthetic ? "warn" : "brand"}>{dataset.synthetic ? "Synthetic" : dataset.origin === "upload" ? "Your upload" : dataset.dataLabel ?? "Demonstration data"}</Pill>
                     <Pill>{dataset.rows.length} rows</Pill>
                   </div>
                   <p>{dataset.description}</p>
                   {dataset.synthetic && <SyntheticBanner />}
                 </div>
+              ) : worldBankLoading ? (
+                <p role="status" className="text-sm font-medium text-brand-800">Loading the selected World Bank indicator and preparing country values…</p>
+              ) : worldBankError ? (
+                <div className="space-y-2">
+                  <Alert tone="error">{worldBankError}</Alert>
+                  <Button size="sm" variant="secondary" onClick={() => setWorldBankAttempt((n) => n + 1)}>Retry World Bank data</Button>
+                </div>
               ) : (
-                <p className="text-sm text-forest-600">No dataset chosen. Starter datasets are demonstrations, not current official statistics.</p>
+                <div className="space-y-2 text-sm text-forest-600">
+                  <p>Choose a dataset to map countries by population, health, economy, connectivity, climate or energy.</p>
+                  <p>Ten World Bank indicators are available. They load when selected and use the latest non-empty reported value for each country. The observation year can differ by country and indicator.</p>
+                  <p>The Natural Earth population example is an approximate boundary-file estimate; practice scores are synthetic.</p>
+                </div>
               )}
               <Button variant="secondary" className="w-full" onClick={() => setImportOpen((o) => !o)}><FileUp className="h-4 w-4" aria-hidden /> Import CSV…</Button>
             </CardBody>
@@ -363,7 +417,7 @@ export function ThematicStudio() {
               {type && dataset && indicator && series && (
                 (type === "graduated" && !cls) ? <p className="text-sm text-forest-600">The legend appears once the values can be classified.</p> : (
                   <ThematicLegend
-                    type={type} title={indicator.label} unit={unit} synthetic={dataset.synthetic} source={dataset.source} noteLines={noteLines}
+                    type={type} title={indicator.label} unit={unit} synthetic={dataset.synthetic} source={dataset.source} sourceUrl={dataset.sourceUrl} noteLines={noteLines}
                     classification={cls} classColours={colours}
                     gradient={range ? { ...range, colours: Array.from({ length: 8 }, (_, i) => sampleRamp(ramp, i / 7, reverse)) } : null}
                     symbolMax={symbolMax} symbolMaxRadius={size} symbolColour={symbolColour} showNoData={showNoData}

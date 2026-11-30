@@ -1,11 +1,11 @@
 /**
- * Boundary data: Natural Earth 1:110m Admin 0 countries (public domain), served from
- * /data/world-countries-110m.geojson. See public/data/world-countries-110m.ATTRIBUTION.txt.
+ * Boundary data: Natural Earth 1:110m Admin 0 countries, with the India feature
+ * replaced by the bundled India-claimed outline. See the attribution file for details.
  */
 export const BOUNDARY_URL = "/data/world-countries-110m.geojson";
-export const BOUNDARY_ATTRIBUTION = "Boundaries: Natural Earth 1:110m (public domain)";
+export const BOUNDARY_ATTRIBUTION = "Country boundaries: Natural Earth 1:110m (public domain); India outline: India-claimed extent adapted from the project state-boundary map";
 export const BOUNDARY_DISCLAIMER =
-  "Country boundaries are Natural Earth 1:110m, generalised for small scales. They show de facto boundaries, may differ from boundaries officially recognised by any government, and some small countries are not included. For study only, not for navigation or official use.";
+  "Country boundaries are Natural Earth 1:110m, generalised for small scales. India is shown using an India-claimed outline that includes Jammu & Kashmir, Ladakh and the area commonly referred to in India as PoK; depictions of disputed borders vary by source and authority. Some small countries are not included. For study only, not for navigation or official use.";
 
 export interface RegionProps {
   name: string;

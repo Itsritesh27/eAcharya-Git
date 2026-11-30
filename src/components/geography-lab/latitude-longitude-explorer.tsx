@@ -1,15 +1,28 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { Compass, MapPin, RotateCcw } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { SAMPLE_PLACES } from "@/lib/geography-lab/sample-places";
 import { parseCoordinates } from "@/lib/geography-lab/coordinates";
-import { coordinateToGrid, interpretCoordinates } from "@/lib/geography-lab/latitude-longitude";
+import { interpretCoordinates } from "@/lib/geography-lab/latitude-longitude";
 import type { LatLng } from "@/lib/geography-lab/coordinates";
+import type { CoordinateGridMapStatus } from "./coordinate-grid-map";
+
+const CoordinateGridMap = dynamic(() => import("./coordinate-grid-map"), {
+  ssr: false,
+  loading: () => (
+    <div role="status" aria-label="Loading world map" className="flex h-full w-full items-center justify-center bg-sky-50">
+      <Skeleton className="h-full w-full rounded-none" />
+      <span className="sr-only">Loading world map…</span>
+    </div>
+  ),
+});
 
 const INITIAL: LatLng = { lat: 28.6139, lng: 77.209 };
 
@@ -17,16 +30,20 @@ export function LatitudeLongitudeExplorer() {
   const [latText, setLatText] = useState(String(INITIAL.lat));
   const [lngText, setLngText] = useState(String(INITIAL.lng));
   const [point, setPoint] = useState<LatLng>(INITIAL);
+  const [focusPoint, setFocusPoint] = useState<LatLng>(INITIAL);
   const [error, setError] = useState<string | null>(null);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
+  const [mapStatus, setMapStatus] = useState<CoordinateGridMapStatus>("ready");
+  const [mapFocusVersion, setMapFocusVersion] = useState(0);
   const interpretation = useMemo(() => interpretCoordinates(point), [point]);
-  const marker = coordinateToGrid(point);
 
   function updatePoint(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const parsed = parseCoordinates(latText, lngText);
     if (!parsed.ok) { setError(parsed.error); return; }
     setPoint(parsed.value);
+    setFocusPoint(parsed.value);
+    setMapFocusVersion((version) => version + 1);
     setError(null);
     setCopyState("idle");
   }
@@ -37,6 +54,16 @@ export function LatitudeLongitudeExplorer() {
     setLatText(String(place.lat));
     setLngText(String(place.lng));
     setPoint({ lat: place.lat, lng: place.lng });
+    setFocusPoint({ lat: place.lat, lng: place.lng });
+    setMapFocusVersion((version) => version + 1);
+    setError(null);
+    setCopyState("idle");
+  }
+
+  function pickMapPoint(nextPoint: LatLng) {
+    setPoint(nextPoint);
+    setLatText(String(Number(nextPoint.lat.toFixed(4))));
+    setLngText(String(Number(nextPoint.lng.toFixed(4))));
     setError(null);
     setCopyState("idle");
   }
@@ -54,6 +81,8 @@ export function LatitudeLongitudeExplorer() {
     setLatText(String(INITIAL.lat));
     setLngText(String(INITIAL.lng));
     setPoint(INITIAL);
+    setFocusPoint(INITIAL);
+    setMapFocusVersion((version) => version + 1);
     setError(null);
     setCopyState("idle");
   }
@@ -65,23 +94,14 @@ export function LatitudeLongitudeExplorer() {
           <CardBody className="space-y-4">
             <div>
               <h2 className="flex items-center gap-2 text-lg font-bold"><Compass className="h-5 w-5 text-brand-700" aria-hidden /> Coordinate grid</h2>
-              <p className="mt-1 text-sm text-forest-600">This simplified equirectangular diagram connects latitude and longitude to a position on the world grid.</p>
+              <p className="mt-1 text-sm text-forest-600">Explore a real world map with latitude and longitude lines. The grid interval and coordinate labels update automatically as you zoom.</p>
             </div>
-            <div className="overflow-hidden rounded-xl border border-sage-200 bg-sky-50 p-2">
-              <svg viewBox="0 0 360 200" role="img" aria-label={`Selected point at latitude ${point.lat.toFixed(4)}, longitude ${point.lng.toFixed(4)}`} className="w-full">
-                <rect x="20" y="20" width="320" height="160" rx="7" fill="#e0f2fe" stroke="#94a3b8" />
-                {[-120, -60, 0, 60, 120].map((lng) => {
-                  const x = 20 + ((lng + 180) / 360) * 320;
-                  return <g key={`lng-${lng}`}><line x1={x} y1="20" x2={x} y2="180" stroke={lng === 0 ? "#0f766e" : "#94a3b8"} strokeWidth={lng === 0 ? 1.8 : 0.7} strokeDasharray={lng === 0 ? undefined : "3 4"} /><text x={x} y="13" fontSize="8" textAnchor="middle" fill="#334155">{lng === 0 ? "0°" : `${Math.abs(lng)}°${lng < 0 ? "W" : "E"}`}</text></g>;
-                })}
-                {[-60, -30, 0, 30, 60].map((lat) => {
-                  const y = 20 + ((90 - lat) / 180) * 160;
-                  return <g key={`lat-${lat}`}><line x1="20" y1={y} x2="340" y2={y} stroke={lat === 0 ? "#0f766e" : "#94a3b8"} strokeWidth={lat === 0 ? 1.8 : 0.7} strokeDasharray={lat === 0 ? undefined : "3 4"} /><text x="15" y={y + 3} fontSize="8" textAnchor="end" fill="#334155">{lat === 0 ? "0°" : `${Math.abs(lat)}°${lat < 0 ? "S" : "N"}`}</text></g>;
-                })}
-                <circle cx={marker.x} cy={marker.y} r="8" fill="#f97316" stroke="#7c2d12" strokeWidth="2" />
-                <circle cx={marker.x} cy={marker.y} r="2" fill="#fff7ed" />
-              </svg>
+            <div className="relative isolate z-0 h-[380px] overflow-hidden rounded-xl border border-sage-200 bg-sky-50 sm:h-[440px]">
+              <CoordinateGridMap point={point} focusPoint={focusPoint} focusVersion={mapFocusVersion} onPick={pickMapPoint} onStatus={setMapStatus} />
             </div>
+            {mapStatus === "tiles-failed" && <p role="status" className="text-xs text-amber-800">The map background is having trouble loading. Check your internet connection; the coordinate fields remain available.</p>}
+            {mapStatus === "error" && <Alert tone="error">The interactive map could not start in this browser. You can still enter coordinates using the fields.</Alert>}
+            <p className="text-xs text-forest-600">Zoom in or out to change the graticule spacing. Click or tap anywhere on the map to read that location’s coordinates. Map tiles © OpenStreetMap contributors.</p>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-xl bg-sage-50 p-3"><p className="text-xs font-semibold text-forest-600">Selected coordinates</p><p className="mt-1 text-lg font-bold text-forest-950">{interpretation.coordinateLabel}</p><p className="text-xs text-forest-600">Decimal: {point.lat.toFixed(4)}, {point.lng.toFixed(4)}</p></div>
               <div className="rounded-xl bg-sage-50 p-3"><p className="text-xs font-semibold text-forest-600">Position on Earth</p><p className="mt-1 font-bold text-forest-950">{interpretation.latitudeHemisphere} · {interpretation.longitudeHemisphere}</p><p className="text-xs text-forest-600">{interpretation.latitudeDegreesFromEquator.toFixed(4)}° from Equator; {interpretation.longitudeDegreesFromPrimeMeridian.toFixed(4)}° from Prime Meridian</p></div>
@@ -113,7 +133,7 @@ export function LatitudeLongitudeExplorer() {
           </CardBody>
         </Card>
       </div>
-      <p className="text-xs text-forest-600">Learning tool only. The diagram is a simplified coordinate grid, not a navigation map.</p>
+      <p className="text-xs text-forest-600">Learning tool only. The web map uses the Mercator projection, which stretches areas near the poles; coordinate values remain geographic latitude and longitude.</p>
     </div>
   );
 }

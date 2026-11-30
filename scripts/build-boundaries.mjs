@@ -3,10 +3,11 @@
 //
 // Usage: node scripts/build-boundaries.mjs <path-to-ne_110m_admin_0_countries.geojson>
 //
-// Boundaries are NOT edited. The script only (1) keeps the properties the
-// Thematic Map Studio needs, (2) rounds coordinates to 3 decimals (~110 m,
-// far finer than the 1:110m source), and (3) derives one symbol anchor point per
-// country from its own geometry (centroid of its largest polygon).
+// The script keeps the properties the Thematic Map Studio needs, rounds
+// coordinates to 3 decimals, and derives one symbol anchor per country. It
+// then replaces the de-facto India polygon with the bundled India-claimed
+// outline (including Jammu & Kashmir and Ladakh) and places India last so its
+// fill is drawn above overlapping neighbouring-country source polygons.
 import { readFileSync, writeFileSync } from "node:fs";
 
 const src = process.argv[2];
@@ -58,8 +59,18 @@ const features = input.features.map((f) => {
   };
 });
 
-const out = { type: "FeatureCollection", features };
+const indiaOutline = JSON.parse(readFileSync("public/data/india-claimed-outline.geojson", "utf8"));
+const outlineFeature = indiaOutline.features?.find((f) => f?.properties?.name === "India");
+if (!outlineFeature?.geometry) throw new Error("public/data/india-claimed-outline.geojson is missing the India outline feature.");
+const indiaFeature = features.find((f) => f.properties.iso3 === "IND");
+if (!indiaFeature) throw new Error("The Natural Earth source does not contain an India feature (ISO3 IND).");
+indiaFeature.geometry = outlineFeature.geometry;
+[indiaFeature.properties.alat, indiaFeature.properties.alng] = anchor(indiaFeature.geometry);
+const orderedFeatures = features.filter((f) => f.properties.iso3 !== "IND").concat(indiaFeature);
+
+const out = { type: "FeatureCollection", features: orderedFeatures };
 writeFileSync("public/data/world-countries-110m.geojson", JSON.stringify(out));
-console.log(features.length, "features");
-console.log("missing iso3:", features.filter((f) => !f.properties.iso3).map((f) => f.properties.name));
-console.log("missing iso2:", features.filter((f) => !f.properties.iso2).map((f) => f.properties.name));
+console.log(orderedFeatures.length, "features");
+console.log("India uses the bundled claimed-extent outline and is drawn last.");
+console.log("missing iso3:", orderedFeatures.filter((f) => !f.properties.iso3).map((f) => f.properties.name));
+console.log("missing iso2:", orderedFeatures.filter((f) => !f.properties.iso2).map((f) => f.properties.name));

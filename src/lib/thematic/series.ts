@@ -26,6 +26,14 @@ export interface Dataset {
   latColumn: number | null;
   lngColumn: number | null;
   indicators: IndicatorDef[];
+  /** Optional display-name column when the matching column contains ISO codes. */
+  labelColumn?: number | null;
+  /** Optional observation-year column for country datasets with different latest years. */
+  yearColumn?: number | null;
+  /** Short provenance label displayed in the dataset card. */
+  dataLabel?: string;
+  /** Optional public metadata page for the source indicator. */
+  sourceUrl?: string;
 }
 
 export type RecordStatus = "ok" | "missing" | "invalid" | "duplicate";
@@ -46,6 +54,8 @@ export interface SeriesRecord {
   lat: number | null;
   lng: number | null;
   positionSource: "columns" | "region" | null;
+  /** Observation year, when supplied by the dataset. */
+  year: string | null;
 }
 
 export interface Series {
@@ -73,6 +83,7 @@ function parseCoord(raw: string, kind: "lat" | "lng"): number | null {
 
 /** Pick a human label column: the region column, else the first mostly non-numeric column that is not the indicator. */
 function labelColumnFor(ds: Dataset, indicatorColumn: number): number | null {
+  if (ds.labelColumn !== undefined && ds.labelColumn !== null) return ds.labelColumn;
   if (ds.regionColumn !== null) return ds.regionColumn;
   const skip = new Set([indicatorColumn, ds.latColumn, ds.lngColumn]);
   for (let c = 0; c < ds.columns.length; c++) {
@@ -140,7 +151,8 @@ export function buildSeries(
       else seen.add(key);
     }
 
-    const rec: SeriesRecord = { rowIndex, label, raw, value, status, detail, region, featureIndex, coord, lat, lng, positionSource };
+    const year = ds.yearColumn !== undefined && ds.yearColumn !== null ? (row[ds.yearColumn] ?? "").trim() || null : null;
+    const rec: SeriesRecord = { rowIndex, label, raw, value, status, detail, region, featureIndex, coord, lat, lng, positionSource, year };
     records.push(rec);
     if (status !== "ok" || value === null) return;
 
