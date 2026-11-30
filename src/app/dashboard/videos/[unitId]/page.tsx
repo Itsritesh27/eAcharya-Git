@@ -88,6 +88,7 @@ export default async function ChapterVideosPage({
           videos={chapter.videos}
           locked={locked}
           currentUserId={currentUserId}
+          analyticsAvailable={chapter.analyticsAvailable}
         />
       </section>
     </>
