@@ -1,5 +1,15 @@
 # Change summary
 
+## Economics Lab expansion — 30 November 2026
+
+- Reorganised Economics Lab into Games & Challenges, Interactive Simulations, Applied Economics Labs, Calculators & Data Tools, and Practical & Report Tools.
+- Added Consumer Choice, Circular Flow of Income, Household Budget, Banking and Money, Government Budget, International Trade and Exchange, Labour Market, Development Indicators and Economics Practical Workbook activities.
+- Added a 10-question Economics Case Challenge with instant explanations and a final question review.
+- Added tested pure calculation helpers for budget affordability, simple/compound interest, EMI, fiscal balance, labour indicators, trade balance and opportunity cost.
+- Improved teacher video management guidance and the student-facing lesson preview with an explicit staff-preview notice.
+- No new SQL migration, database table or database write was added for the Economics Lab expansion. The prior pending game/admin migration is still separate; the profile reference is `ON DELETE RESTRICT` in the source migration to protect linked game-attempt history.
+- Classroom sample values are identified as illustrative; exchange rates are user-entered and the development comparison uses fictional values.
+
 ## Repository hygiene and UI consistency
 
 - Made repository root the single canonical Next.js web app and removed the stale nested `netlify/` duplicate.
@@ -15,7 +25,7 @@
 - Geo Detective: `/geography-lab/geo-detective`
 - Market Master: `/economics-lab/market-master`
 
-Both games continue to store best scores locally in the browser; they do not currently sync game scores to Supabase.
+Both games keep best scores locally in the browser. A separate student-attempt history can also be recorded in Supabase when the earlier `activity_attempts` migration is deployed; that history remains formative and is not a formal grade.
 
 ## Geo Detective map refresh
 - Replaced the cartoon/schematic India silhouette with a static SVG rendered from the provided India state/UT GeoJSON.

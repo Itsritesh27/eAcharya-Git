@@ -47,7 +47,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lessonI
   const courseProgress = computeCourseProgress(flat.map((l) => l.id), completedIds);
 
   const completed = progress?.status === "completed";
-  const canTrack = enrolled;
+  const canTrack = isStudent && enrolled;
   const canPreviewAsStaff = session.profile.role === "teacher" || session.profile.role === "admin";
   const hasAccess = enrolled || (canPreviewAsStaff && content !== null); // staff can preview; students must be enrolled
   const source = resolveLessonVideo(content?.video_url, content?.video_sources);
@@ -56,6 +56,12 @@ export default async function LessonPage({ params }: { params: Promise<{ lessonI
 
   return (
     <DashboardShell session={session}>
+      {canPreviewAsStaff ? (
+        <div className="mb-5 flex flex-wrap items-start gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-950">
+          <span className="mt-0.5 rounded-full bg-sky-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-sky-800">Staff preview</span>
+          <p className="min-w-0 flex-1 leading-6">You are viewing this lesson in the student-facing layout. This preview does not create student completion, watch-progress or doubt activity.</p>
+        </div>
+      ) : null}
       <nav aria-label="Breadcrumb" className="mb-4 text-sm text-forest-600">
         <ol className="flex flex-wrap items-center gap-1.5">
           <li>
@@ -82,8 +88,8 @@ export default async function LessonPage({ params }: { params: Promise<{ lessonI
         <aside className="order-2 lg:order-1">
           <div className="rounded-card border border-sage-200 bg-white p-4 shadow-card lg:sticky lg:top-20">
             <h2 className="mb-1 text-sm font-bold text-forest-950">{course.title}</h2>
-            {enrolled && <ProgressBar progress={courseProgress} className="mb-4" />}
-            <LessonOutline outline={outline} currentLessonId={lesson.id} completedIds={completedIds} />
+            {canTrack && <ProgressBar progress={courseProgress} className="mb-4" />}
+            <LessonOutline outline={outline} currentLessonId={lesson.id} completedIds={canTrack ? completedIds : []} />
           </div>
         </aside>
 
@@ -136,6 +142,8 @@ export default async function LessonPage({ params }: { params: Promise<{ lessonI
                 notesPanel={
                   canTrack ? (
                     <NotesEditor lessonId={lesson.id} initial={note} />
+                  ) : canPreviewAsStaff ? (
+                    <p className="text-sm text-forest-600">Private student notes are not shown in staff preview.</p>
                   ) : (
                     <p className="text-sm text-forest-600">Enrol in this course to keep private notes.</p>
                   )

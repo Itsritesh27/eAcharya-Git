@@ -8,7 +8,7 @@
 -- ---------------------------------------------------------------------------
 create table if not exists public.activity_attempts (
   id uuid primary key default gen_random_uuid(),
-  student_id uuid not null references public.profiles(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete restrict,
   game_key text not null check (game_key in ('flag_challenge', 'geo_detective')),
   mode text not null default 'practice' check (mode in ('practice', 'challenge')),
   score integer not null default 0 check (score >= 0),
@@ -117,7 +117,7 @@ grant execute on function public.get_teacher_game_attempts(integer) to authentic
 -- ---------------------------------------------------------------------------
 create table if not exists public.admin_audit_logs (
   id uuid primary key default gen_random_uuid(),
-  actor_id uuid references public.profiles(id) on delete set null,
+  actor_id uuid references public.profiles(id) on delete restrict,
   entity_type text not null check (entity_type in ('course', 'profile')),
   entity_id uuid not null,
   action text not null check (action in ('insert', 'update', 'delete', 'role_change')),

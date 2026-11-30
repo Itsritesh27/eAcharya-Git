@@ -171,7 +171,7 @@ export function VideoList({
               </p>
               {v.videoUrl && v.key ? (
                 <Link href={`/tutorials/${v.lessonId}`} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:underline">
-                  Preview lecture as learner <span aria-hidden>↗</span>
+                  Preview lesson in student view <span aria-hidden>↗</span>
                 </Link>
               ) : null}
             </div>

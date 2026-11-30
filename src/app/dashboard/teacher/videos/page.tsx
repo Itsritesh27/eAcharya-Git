@@ -17,7 +17,7 @@ export default async function TeacherVideosPage() {
 
   return (
     <>
-      <Welcome name={session.profile.full_name} subtitle="Add a chapter to your course, then open it to upload videos or paste YouTube links." />
+      <Welcome name={session.profile.full_name} subtitle="Manage lesson videos and resources, check whether each lesson is visible to students, and open Preview lesson in student view to inspect the published experience." />
 
       {courses.length === 0 ? (
         <EmptyState
