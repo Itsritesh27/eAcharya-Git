@@ -66,6 +66,7 @@ export function QuestionList({ questions, selectedId, locked, busy, onSelect, on
           <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-forest-800">
             <Plus className="h-4 w-4" aria-hidden /> Add a question
           </p>
+          <p className="mb-3 text-xs text-forest-600">Choose an objective question or a written response. Short and long answers can be typed by students or submitted as scanned PDF/images.</p>
           <div className="flex flex-wrap gap-2">
             {QUESTION_TYPES.map((t) => (
               <Button key={t} variant="secondary" size="sm" disabled={busy} onClick={() => onAdd(t)}>

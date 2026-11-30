@@ -230,6 +230,19 @@ export async function deleteAssessmentAction(assessmentId: unknown): Promise<Act
   const draft = await ownedDraft(ctx, id.data);
   if (!draft.ok) return draft;
 
+  // Remove private prompt objects before deleting the draft. The metadata rows then
+  // cascade with the assessment; doing this first avoids leaving inaccessible Storage orphans.
+  const { data: promptFiles, error: promptFilesError } = await ctx.supabase
+    .from("assessment_attachments")
+    .select("storage_path")
+    .eq("assessment_id", id.data);
+  if (promptFilesError) return { ok: false, error: "Could not verify attached files. The draft was not deleted." };
+  const promptPaths = (promptFiles ?? []).map((file) => file.storage_path as string);
+  if (promptPaths.length > 0) {
+    const { error: storageError } = await ctx.supabase.storage.from("assessment-files").remove(promptPaths);
+    if (storageError) return { ok: false, error: "Could not remove the attached files. The draft was not deleted." };
+  }
+
   const { data, error } = await ctx.supabase
     .from("assessments")
     .delete()

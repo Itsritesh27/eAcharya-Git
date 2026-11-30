@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BookOpen, BookX, CalendarClock, CheckCircle2, ClipboardList, LineChart, PlayCircle, type LucideIcon } from "lucide-react";
+import { ArrowRight, BookOpen, BookX, CalendarClock, CheckCircle2, ClipboardList, Clock3, LineChart, Medal, PlayCircle, Sparkles, type LucideIcon } from "lucide-react";
 
 import { CourseCard } from "@/components/curriculum/course-card";
 import { LandscapeArt, type LandscapeVariant } from "@/components/landing/landscape-art";
@@ -57,6 +57,33 @@ export default async function StudentDashboardPage() {
   const scored = results.map((r) => r.percentage).filter((p): p is number => typeof p === "number");
   const avg = scored.length ? Math.round(scored.reduce((a, b) => a + b, 0) / scored.length) : null;
   const gameAttempts = (gameAttemptsResult.data ?? []) as { id: string; game_key: string; score: number; max_score: number; created_at: string }[];
+  const activityItems = [
+    ...recent.map((item) => ({
+      id: `lesson-${item.lessonId}`,
+      label: item.status === "completed" ? "Completed a lesson" : "Continued a lesson",
+      title: item.lessonTitle,
+      detail: `${item.courseTitle} · ${item.unitTitle}`,
+      at: item.lastAccessedAt,
+      href: `/tutorials/${item.lessonId}`,
+      kind: "lesson" as const,
+    })),
+    ...gameAttempts.map((item) => ({
+      id: `game-${item.id}`,
+      label: "Completed a practice game",
+      title: item.game_key === "flag_challenge" ? "Flag Challenge" : "Geo Detective",
+      detail: `Score: ${item.score} / ${item.max_score}`,
+      at: item.created_at,
+      href: "/geography-lab#games",
+      kind: "game" as const,
+    })),
+  ].sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime()).slice(0, 5);
+  const milestones = [
+    { title: "First lesson completed", detail: "Finish your first lesson", reached: overall.completed >= 1 },
+    { title: "Learning streak starter", detail: "Complete five lessons", reached: overall.completed >= 5 },
+    { title: "Course explorer", detail: "Enrol in at least two courses", reached: enrolled.length >= 2 },
+    { title: "Assessment attempt", detail: "Receive your first assessment result", reached: results.length >= 1 },
+    { title: "Practice explorer", detail: "Complete your first Geography Lab game", reached: gameAttempts.length >= 1 },
+  ];
 
   const first = session.profile.full_name.trim().split(/\s+/)[0];
 
@@ -149,6 +176,63 @@ export default async function StudentDashboardPage() {
           )}
         </CardBody></Card>
       </section>
+
+      <div className="mt-8 grid gap-5 xl:grid-cols-5">
+        <section aria-labelledby="activity-h" className="xl:col-span-3">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <div>
+              <h2 id="activity-h" className="text-lg font-bold">Recent learning activity</h2>
+              <p className="text-sm text-forest-600">Your latest lessons and practice sessions.</p>
+            </div>
+            <Clock3 className="h-5 w-5 text-forest-400" aria-hidden />
+          </div>
+          <Card>
+            {activityItems.length === 0 ? (
+              <CardBody><p className="text-sm text-forest-600">Your activity will appear here as you study lessons and complete practice games.</p></CardBody>
+            ) : (
+              <ul className="divide-y divide-sage-100">
+                {activityItems.map((item) => (
+                  <li key={item.id}>
+                    <Link href={item.href} className="flex min-h-16 items-center gap-3 px-4 py-3 transition hover:bg-sage-50 sm:px-5">
+                      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${item.kind === "game" ? "bg-amber-50 text-amber-700" : "bg-brand-50 text-brand-700"}`}>
+                        {item.kind === "game" ? <Medal className="h-4 w-4" aria-hidden /> : <BookOpen className="h-4 w-4" aria-hidden />}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[11px] font-semibold uppercase tracking-wide text-forest-500">{item.label}</span>
+                        <span className="block truncate text-sm font-semibold text-forest-950">{item.title}</span>
+                        <span className="block truncate text-xs text-forest-500">{item.detail}</span>
+                      </span>
+                      <span className="shrink-0 text-right text-[11px] text-forest-500">{dateFmt.format(new Date(item.at))}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </section>
+
+        <section aria-labelledby="milestones-h" className="xl:col-span-2">
+          <div className="mb-3">
+            <h2 id="milestones-h" className="text-lg font-bold">Learning milestones</h2>
+            <p className="text-sm text-forest-600">Small goals based on your real learning activity.</p>
+          </div>
+          <Card><CardBody className="space-y-3">
+            {milestones.map((milestone) => (
+              <div key={milestone.title} className="flex items-start gap-3">
+                <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${milestone.reached ? "bg-emerald-100 text-emerald-700" : "bg-sage-100 text-forest-400"}`}>
+                  {milestone.reached ? <CheckCircle2 className="h-4 w-4" aria-hidden /> : <Sparkles className="h-4 w-4" aria-hidden />}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className={`block text-sm font-semibold ${milestone.reached ? "text-forest-950" : "text-forest-700"}`}>{milestone.title}</span>
+                  <span className="block text-xs text-forest-500">{milestone.detail}</span>
+                </span>
+                <span className="text-[10px] font-bold uppercase tracking-wide text-forest-500">{milestone.reached ? "Done" : "Next"}</span>
+              </div>
+            ))}
+            <p className="border-t border-sage-100 pt-3 text-[11px] leading-5 text-forest-500">Milestones are calculated from your course, assessment and activity records. They are not formal grades or certificates.</p>
+          </CardBody></Card>
+        </section>
+      </div>
 
       <section aria-labelledby="courses-h" className="mt-8">
         <div className="mb-4 flex items-center justify-between gap-3">

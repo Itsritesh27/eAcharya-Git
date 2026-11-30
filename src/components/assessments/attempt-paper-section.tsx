@@ -7,6 +7,8 @@ import { getAttemptPaperAction, getOpenAttemptAction } from "@/lib/assessments/a
 import { loadPaperView, marksLabel } from "@/lib/assessments/paper-view";
 import { QuestionPaper } from "./question-paper";
 import { RetryButton } from "./retry-button";
+import { createClient } from "@/lib/supabase/server";
+import { loadAttemptAnswerAttachmentViews, type AssessmentAttachmentView } from "@/lib/assessments/attachment-data";
 
 /** Loading state. Used as the Suspense fallback while the server fetches the paper. */
 export function PaperSkeleton() {
@@ -30,7 +32,7 @@ export function PaperSkeleton() {
  * Async SERVER component. The questions are requested only here, and only after the server has confirmed the
  * student's open attempt (see loadPaperView). Nothing is fetched or stored in the browser.
  */
-export async function AttemptPaperSection({ assessmentId }: { assessmentId: string }) {
+export async function AttemptPaperSection({ assessmentId, promptAttachments = [] }: { assessmentId: string; promptAttachments?: AssessmentAttachmentView[] }) {
   const view = await loadPaperView(
     { getOpenAttempt: getOpenAttemptAction, getPaper: getAttemptPaperAction },
     assessmentId,
@@ -64,6 +66,8 @@ export async function AttemptPaperSection({ assessmentId }: { assessmentId: stri
   }
 
   const { paper } = view;
+  const supabase = await createClient();
+  const answerAttachments = await loadAttemptAnswerAttachmentViews(supabase, paper.attempt.attemptId);
   return (
     <section className="mt-8 space-y-4" aria-labelledby="paper-h">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -76,9 +80,15 @@ export async function AttemptPaperSection({ assessmentId }: { assessmentId: stri
       </div>
       <p className="flex items-start gap-2 text-xs text-forest-600">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
-        Your answers save automatically. The countdown and question navigation are available below. Review and submission controls are added in later phases.
+        Your answers save automatically. The countdown and question navigation are available below. You can type written answers or attach scanned handwritten work to short and long questions. Review your answers before submitting.
       </p>
-      <QuestionPaper questions={paper.questions} attemptId={paper.attempt.attemptId} secondsRemaining={paper.attempt.secondsRemaining} />
+      <QuestionPaper
+        questions={paper.questions}
+        attemptId={paper.attempt.attemptId}
+        secondsRemaining={paper.attempt.secondsRemaining}
+        promptAttachments={promptAttachments}
+        initialAnswerAttachments={answerAttachments}
+      />
     </section>
   );
 }

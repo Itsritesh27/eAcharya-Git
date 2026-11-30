@@ -23,6 +23,8 @@ import { QuestionList } from "./question-list";
 import { SettingsForm } from "./settings-form";
 import { StatusBadge } from "./status-badge";
 import { StudentPreview } from "./student-preview";
+import { AssessmentAttachmentsPanel } from "./assessment-attachments-panel";
+import type { AssessmentAttachmentView } from "@/lib/assessments/attachment-data";
 
 type Tab = "questions" | "settings" | "preview";
 type Editing = { kind: "new"; type: QuestionType } | { kind: "edit"; id: string } | null;
@@ -33,6 +35,7 @@ export function AssessmentEditor({
   assessment,
   units,
   initialQuestions,
+  initialAttachments,
   created,
   openPublish,
   initialTab,
@@ -40,6 +43,7 @@ export function AssessmentEditor({
   assessment: EditorAssessment;
   units: UnitOption[];
   initialQuestions: EditorQuestion[];
+  initialAttachments: AssessmentAttachmentView[];
   created: boolean;
   openPublish: boolean;
   initialTab: Tab;
@@ -50,6 +54,7 @@ export function AssessmentEditor({
   const [totalMarks, setTotalMarks] = useState(assessment.totalMarks);
   const [passingMarks, setPassingMarks] = useState(assessment.passingMarks);
   const [questions, setQuestions] = useState(initialQuestions);
+  const [attachments, setAttachments] = useState(initialAttachments);
   const [tab, setTab] = useState<Tab>(initialTab);
   const [editing, setEditing] = useState<Editing>(null);
   const [notice, setNotice] = useState<{ tone: "error" | "success"; text: string } | null>(
@@ -194,6 +199,9 @@ export function AssessmentEditor({
         </div>
       )}
 
+      <AssessmentAttachmentsPanel assessmentId={assessment.id} initialFiles={initialAttachments} locked={locked} onFilesChange={setAttachments} />
+      <p className="-mt-3 mb-5 rounded-xl border border-brand-100 bg-brand-50/60 px-4 py-3 text-sm text-forest-700">You can combine objective questions and written questions in one assessment. For handwritten submissions, add a short-answer or long-answer question; students can type their response, upload scanned pages as PDF/images, or do both.</p>
+
       <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
         <div className="min-w-0">
           <div role="tablist" aria-label="Assessment sections" className="mb-5 flex gap-1 overflow-x-auto border-b border-sage-200">
@@ -279,6 +287,7 @@ export function AssessmentEditor({
               durationMinutes={assessment.durationMinutes}
               totalMarks={marksShown}
               questions={toPreviewQuestions(questions)}
+              attachments={attachments}
             />
           </div>
         </div>

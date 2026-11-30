@@ -5,6 +5,7 @@ import { Bookmark, MonitorPlay } from "lucide-react";
 import { BookmarkButton } from "@/components/learning/bookmark-button";
 import { ResourceIcon, RESOURCE_TYPE_INFO } from "@/components/resources/resource-icon";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
 import { requireRole } from "@/lib/auth/session";
 import { getBookmarks } from "@/lib/data/learning";
 
@@ -17,7 +18,7 @@ export default async function BookmarksPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-extrabold sm:text-3xl">Bookmarks</h1>
+      <PageHeader eyebrow="Student workspace" title="Bookmarks" description="Return to lessons and resources you saved for later." breadcrumbs={[{ label: "Dashboard", href: "/dashboard/student" }, { label: "Bookmarks" }]} />
       <p className="mt-1 text-forest-600">Lessons and resources you saved for later.</p>
 
       <div className="mt-8">

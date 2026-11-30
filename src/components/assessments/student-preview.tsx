@@ -1,3 +1,5 @@
+import { FileText, Image as ImageIcon, Paperclip } from "lucide-react";
+import type { AssessmentAttachmentView } from "@/lib/assessments/attachment-data";
 import type { PreviewQuestion } from "@/lib/assessments/types";
 import { Card, CardBody } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -14,6 +16,7 @@ export function StudentPreview({
   durationMinutes,
   totalMarks,
   questions,
+  attachments = [],
 }: {
   title: string;
   description: string;
@@ -21,6 +24,7 @@ export function StudentPreview({
   durationMinutes: number | null;
   totalMarks: number;
   questions: PreviewQuestion[];
+  attachments?: AssessmentAttachmentView[];
 }) {
   return (
     <div className="space-y-4">
@@ -43,6 +47,17 @@ export function StudentPreview({
           )}
         </CardBody>
       </Card>
+
+      {attachments.length > 0 && (
+        <Card><CardBody className="space-y-3">
+          <h3 className="flex items-center gap-2 text-sm font-bold text-forest-900"><Paperclip className="h-4 w-4" aria-hidden /> Question paper & reference files</h3>
+          <ul className="space-y-2">
+            {attachments.map((file) => (
+              <li key={file.id}><a href={file.url} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-sage-200 px-3 py-2 text-sm font-semibold text-brand-800 hover:bg-sage-50">{file.mimeType === "application/pdf" ? <FileText className="h-4 w-4" aria-hidden /> : <ImageIcon className="h-4 w-4" aria-hidden />}{file.fileName}</a></li>
+            ))}
+          </ul>
+        </CardBody></Card>
+      )}
 
       {questions.length === 0 ? (
         <p className="text-sm text-forest-600">No questions yet.</p>

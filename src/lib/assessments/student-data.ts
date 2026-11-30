@@ -1,6 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { availability, type Availability } from "./availability";
+import { loadAssessmentAttachmentViews } from "./attachment-data";
+import type { AssessmentAttachmentView } from "./attachment-data";
 
 /**
  * Student-side reads of assessments. Runs as the signed-in student, so RLS decides
@@ -27,6 +29,7 @@ export interface StudentAssessment {
   availability: Availability;
   /** null until the assessment opens: questions are not readable by students before then. */
   questionCount: number | null;
+  attachments: AssessmentAttachmentView[];
 }
 
 type Row = Record<string, unknown>;
@@ -60,6 +63,7 @@ function toAssessment(r: Row, now: Date): StudentAssessment {
     unitTitle: unit?.title ?? null,
     availability: availability(opensAt, closesAt, now),
     questionCount: null,
+    attachments: [],
   };
 }
 
@@ -94,6 +98,7 @@ export async function getStudentAssessment(id: string): Promise<StudentAssessmen
   if (!data) return null;
 
   const a = toAssessment(data as unknown as Row, new Date());
+  a.attachments = await loadAssessmentAttachmentViews(supabase, id);
   if (a.availability === "open") {
     const { data: count, error: countError } = await supabase.rpc("get_assessment_question_count", {
       p_assessment: id,

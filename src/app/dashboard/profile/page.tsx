@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { ProfileForm } from "@/components/dashboard/profile-form";
 import { Card, CardBody } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
 import { requireSession } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Profile" };
@@ -12,10 +13,9 @@ export default async function ProfilePage() {
 
   return (
     <>
-      <h1 className="text-2xl font-extrabold sm:text-3xl">Profile</h1>
-      <p className="mt-1 text-forest-600">Your account details.</p>
+      <PageHeader eyebrow="Account" title="Profile" description="Review your account details and update your display name." breadcrumbs={[{ label: "Dashboard", href: "/dashboard" }, { label: "Profile" }]} />
 
-      <Card className="mt-8 max-w-xl">
+      <Card className="max-w-xl">
         <CardBody className="space-y-6">
           <dl className="grid gap-4 text-sm sm:grid-cols-2">
             <div>

@@ -6,7 +6,7 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors " +
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl font-semibold transition-colors " +
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 " +
   "focus-visible:ring-offset-sand-50 disabled:pointer-events-none disabled:opacity-60";
 

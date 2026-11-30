@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { MessageCircle, LockKeyhole } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 
 import { DoubtForm, type DoubtCourseOption } from "@/components/doubts/doubt-form";
 import { Alert } from "@/components/ui/alert";
 import { Card, CardBody } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
 import { requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
@@ -41,10 +42,7 @@ export default async function StudentDoubtsPage({ searchParams }: { searchParams
   const initialTimestampSeconds = lessonId && Number.isInteger(timestampCandidate) && timestampCandidate >= 0 && timestampCandidate <= 86400 ? timestampCandidate : null;
 
   return <>
-    <div className="flex items-start gap-3">
-      <span className="mt-1 rounded-xl bg-brand-50 p-2 text-brand-700"><LockKeyhole className="h-5 w-5" aria-hidden /></span>
-      <div><h1 className="text-2xl font-extrabold sm:text-3xl">Private doubts</h1><p className="mt-1 max-w-2xl text-sm text-forest-600">Send a question directly to the teacher of a published course. Only you and that teacher can read the message and reply.</p></div>
-    </div>
+    <PageHeader eyebrow="Student workspace" title="Private doubts" description="Send a question directly to the teacher of a published course. Only you and that teacher can read the message and reply." breadcrumbs={[{ label: "Dashboard", href: "/dashboard/student" }, { label: "Private doubts" }]} />
 
     {setupError && <div className="mt-6"><Alert tone="error">Private doubts are not configured in Supabase yet, or the database request failed. Run the latest migration file and refresh this page.</Alert></div>}
     <Card className="mt-6 max-w-3xl"><CardBody><h2 className="mb-4 text-lg font-bold">Ask your teacher</h2><DoubtForm courses={courses} initialCourseId={initialCourseId} lessonId={lessonId} initialTimestampSeconds={initialTimestampSeconds} /></CardBody></Card>

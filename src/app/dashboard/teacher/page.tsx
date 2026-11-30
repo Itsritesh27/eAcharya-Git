@@ -6,6 +6,7 @@ import { CourseCover } from "@/components/curriculum/course-cover";
 import { buttonClasses } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
 import type { AssessmentAnalyticsRow } from "@/components/reports/assessment-analytics";
 import type { GradingItem } from "@/components/grading/grading-queue";
 import { requireRole } from "@/lib/auth/session";
@@ -66,15 +67,12 @@ export default async function TeacherDashboardPage() {
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold sm:text-3xl">{first ? `Welcome back, ${first}!` : "Welcome back!"}</h1>
-          <p className="mt-1 text-forest-600">Manage your courses, track student progress and create engaging learning content.</p>
-        </div>
-        <Link href="/dashboard/teacher/courses/new" className={buttonClasses("primary", "md")}>
-          <FilePlus2 className="h-4 w-4" aria-hidden /> Create Course
-        </Link>
-      </div>
+      <PageHeader
+        eyebrow="Teacher dashboard"
+        title={first ? `Welcome back, ${first}!` : "Welcome back!"}
+        description="Manage course content, support learners and review student progress across eAcharya."
+        action={<Link href="/dashboard/teacher/courses/new" className={buttonClasses("primary", "md", "w-full sm:w-auto")}><FilePlus2 className="h-4 w-4" aria-hidden /> Create course</Link>}
+      />
 
       <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Your summary">
         <Stat icon={BookOpen} value={String(courses.length)} label="Available courses" tone="bg-brand-50 text-brand-700" />
@@ -86,7 +84,7 @@ export default async function TeacherDashboardPage() {
       <div className="mt-6 grid gap-5 lg:grid-cols-5">
         <section aria-labelledby="mine-h" className="lg:col-span-3">
           <div className="mb-3 flex items-center justify-between">
-            <h2 id="mine-h" className="text-lg font-bold">Available courses</h2>
+            <div><h2 id="mine-h" className="text-lg font-bold">Courses you can contribute to</h2><p className="mt-0.5 text-xs text-forest-600">All classes and subjects are open to every teacher.</p></div>
             <Link href="/dashboard/teacher/courses" className="text-sm font-semibold text-brand-700 hover:underline">View all</Link>
           </div>
           {courses.length === 0 ? (

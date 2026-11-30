@@ -14,7 +14,7 @@ import {
   signUpSchema,
 } from "@/lib/validation/auth";
 
-export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };
+export type ActionResult = { ok: true; message?: string; redirectTo?: string } | { ok: false; error: string };
 
 const NOT_CONFIGURED: ActionResult = {
   ok: false,
@@ -84,7 +84,7 @@ export async function signUpAction(input: unknown): Promise<ActionResult> {
 
   const origin = await siteOrigin();
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
@@ -103,9 +103,17 @@ export async function signUpAction(input: unknown): Promise<ActionResult> {
     });
     return { ok: false, error: signUpErrorMessage(error) };
   }
+  // With Supabase email confirmations disabled, signUp returns an active session.
+  // The SSR client persists that session in cookies, so take the new student directly
+  // to the dashboard instead of displaying an obsolete email-confirmation notice.
+  if (data.session) {
+    return { ok: true, redirectTo: "/dashboard", message: "Your account is ready." };
+  }
+
+  // Keep the response accurate if confirmation is enabled again in Supabase later.
   return {
     ok: true,
-    message: "Account created. Check your email for a verification link to finish signing up.",
+    message: "Your account has been created. You can sign in once your account is activated.",
   };
 }
 
@@ -116,13 +124,24 @@ export async function forgotPasswordAction(input: unknown): Promise<ActionResult
 
   const origin = await siteOrigin();
   const supabase = await createClient();
-  await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
     redirectTo: `${origin}/auth/callback?next=/auth/reset-password`,
   });
+  if (error) {
+    // Never reveal whether an account exists. Surface rate-limit and delivery failures
+    // as generic service messages without exposing provider internals.
+    const code = (error as { code?: string }).code ?? "";
+    const status = (error as { status?: number }).status;
+    if (status === 429 || code.includes("rate_limit") || /rate limit/i.test(error.message)) {
+      return { ok: false, error: "Too many reset requests. Please wait a few minutes before trying again." };
+    }
+    console.error("[forgotPassword] Supabase reset request failed:", { code, status });
+    return { ok: false, error: "We could not process the reset request right now. Please try again shortly." };
+  }
   // Same response whether or not the account exists (prevents account enumeration).
   return {
     ok: true,
-    message: "If an account exists for that email, a reset link is on its way.",
+    message: "If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder.",
   };
 }
 

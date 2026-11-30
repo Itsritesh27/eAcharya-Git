@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
 
 import { setUserRoleAction } from "@/lib/auth/actions";
 import { requireRole } from "@/lib/auth/session";
@@ -46,13 +47,7 @@ export default async function AdminUsersPage({
 
   return (
     <>
-      <div className="mb-6">
-        <Link href="/dashboard/admin" className="mb-3 inline-flex min-h-9 items-center gap-2 text-sm font-semibold text-brand-700 hover:underline">
-          <ArrowLeft className="h-4 w-4" aria-hidden /> Admin overview
-        </Link>
-        <h1 className="text-2xl font-extrabold sm:text-3xl">User management</h1>
-        <p className="mt-1 text-forest-600">Search registered accounts and manage their roles. Role changes are verified on the server and enforced by the database.</p>
-      </div>
+      <PageHeader eyebrow="Administration" title="User management" description="Search registered accounts and manage their roles. Role changes are verified on the server and enforced by the database." breadcrumbs={[{ label: "Admin overview", href: "/dashboard/admin" }, { label: "Users" }]} />
 
       <section id="users" aria-labelledby="users-heading">
         <div className="mb-3 flex items-center gap-2">
