@@ -11,7 +11,6 @@ import {
   type GlobalEconomyCountry,
   type GlobalEconomyPayload,
   type GlobalHistoryPayload,
-  type GlobalIndicatorDefinition,
   type GlobalIndicatorId,
   type GlobalIndicatorObservation,
 } from "@/lib/economics-lab/global-economy";
@@ -22,7 +21,6 @@ const GlobalEconomyMap = dynamic(() => import("./global-economy-map"), {
 });
 
 const initialCompare = ["IND", "USA"];
-const compact = (value: number) => new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 }).format(value);
 const dateLabel = (value?: string) => value ? new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—";
 
 function Panel({ title, subtitle, action, children, className = "" }: { title: string; subtitle?: string; action?: ReactNode; children: ReactNode; className?: string }) {
@@ -132,7 +130,7 @@ export function GlobalEconomyExplorer() {
   }, [selectedIso3, indicatorId]);
 
   const activeIndicator = GLOBAL_ECONOMIC_INDICATORS.find((item) => item.id === indicatorId) ?? GLOBAL_ECONOMIC_INDICATORS[0]!;
-  const countries = payload?.countries ?? [];
+  const countries = useMemo(() => payload?.countries ?? [], [payload]);
   const countryByCode = useMemo(() => new Map(countries.map((country) => [country.iso3, country] as const)), [countries]);
   const observationMap = useMemo(() => new Map((payload?.indicators[indicatorId] ?? []).map((item) => [item.iso3, item] as const)), [payload, indicatorId]);
   const mapValues = useMemo(() => new Map([...observationMap.entries()].map(([iso3, item]) => [iso3, item.value])), [observationMap]);

@@ -83,7 +83,7 @@ export function ConsumerChoiceSimulator() {
       <div className="space-y-5">
         <Panel title="Change the economic conditions" ><div className="space-y-4"><Range label="Available income" value={income} onChange={setIncome} min={400} max={3000} step={100} format={rupee}/><Range label="Price per book" value={bookPrice} onChange={setBookPrice} min={20} max={300} step={10} format={rupee}/><Range label="Price per snack" value={snackPrice} onChange={setSnackPrice} min={10} max={150} step={5} format={rupee}/></div></Panel>
         <Panel title="Choose a consumption bundle"><div className="space-y-4"><Range label="Books selected" value={books} onChange={setBooks} min={0} max={30} format={(n)=>`${n} books`}/><Range label="Snacks selected" value={snacks} onChange={setSnacks} min={0} max={30} format={(n)=>`${n} snacks`}/><div className="grid grid-cols-2 gap-3"><Metric label="Total spending" value={rupee(spending)}/><Metric label="Budget remaining" value={rupee(budget)}/></div><p className={`rounded-xl p-3 text-sm font-semibold ${affordable ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-800"}`}>{affordable ? "This bundle is within the budget." : `This bundle exceeds the budget by ${rupee(Math.abs(budget))}.`}</p></div></Panel>
-        <Insight>When the price of one good rises while income stays fixed, the budget line pivots inward on that good's axis. A higher income shifts the budget line outward, assuming prices do not change.</Insight>
+        <Insight>When the price of one good rises while income stays fixed, the budget line pivots inward on that good&apos;s axis. A higher income shifts the budget line outward, assuming prices do not change.</Insight>
       </div>
     </div>
   </Frame>;
@@ -150,7 +150,6 @@ export function BankingMoneyLab() {
   const [rate,setRate]=useState(7);
   const [years,setYears]=useState(3);
   const [frequency,setFrequency]=useState(4);
-  const n=frequency*years;
   const maturity=mode==="simple"?principal+calculateSimpleInterest(principal,rate,years):mode==="compound"?calculateCompoundAmount(principal,rate,years,frequency):principal;
   const interest=maturity-principal;
   const monthlyRate=rate/1200;

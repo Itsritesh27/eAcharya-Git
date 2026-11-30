@@ -17,14 +17,14 @@ interface ApiObservation {
   date?: string;
   value?: number | null;
 }
-interface ApiEnvelope<T> { message?: Array<{ value?: string }>; pages?: number; total?: number }
+interface ApiEnvelope { message?: Array<{ value?: string }>; pages?: number; total?: number }
 
-async function readPayload<T>(url: string): Promise<{ header: ApiEnvelope<T>; rows: T[] }> {
+async function readPayload<T>(url: string): Promise<{ header: ApiEnvelope; rows: T[] }> {
   const response = await fetch(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(20_000), next: { revalidate: 86_400 } });
   if (!response.ok) throw new Error(`World Bank API returned HTTP ${response.status}.`);
   const payload: unknown = await response.json();
   if (!Array.isArray(payload) || !payload[0] || typeof payload[0] !== "object") throw new Error("World Bank returned an unexpected data response.");
-  const header = payload[0] as ApiEnvelope<T>;
+  const header = payload[0] as ApiEnvelope;
   if (header.message?.length) throw new Error(header.message.map((m) => m.value).filter(Boolean).join(" "));
   return { header, rows: Array.isArray(payload[1]) ? payload[1] as T[] : [] };
 }
