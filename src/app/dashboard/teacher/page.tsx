@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BarChart3, BookOpen, ClipboardCheck, ClipboardList, FilePlus2, LineChart, Users, type LucideIcon } from "lucide-react";
 
-import { LandscapeArt, type LandscapeVariant } from "@/components/landing/landscape-art";
+import { CourseCover } from "@/components/curriculum/course-cover";
 import { buttonClasses } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -14,9 +14,7 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata: Metadata = { title: "Teacher Dashboard" };
 export const dynamic = "force-dynamic";
 
-const VARIANT: Record<number, LandscapeVariant> = { 9: "hills", 10: "farmland", 11: "peaks", 12: "city" };
-
-type MyCourse = { id: string; title: string; slug: string; status: string; class: { grade: number } | { grade: number }[] | null };
+type MyCourse = { id: string; title: string; slug: string; status: string; thumbnail_url: string | null; class: { grade: number } | { grade: number }[] | null; subject: { name: string; slug?: string } | { name: string; slug?: string }[] | null };
 
 function Stat({ icon: Icon, value, label, tone }: { icon: LucideIcon; value: string; label: string; tone: string }) {
   return (
@@ -37,7 +35,7 @@ export default async function TeacherDashboardPage() {
   const supabase = await createClient();
 
   const [coursesRes, studentsRes, analyticsRes, queueRes] = await Promise.all([
-    supabase.from("courses").select("id, title, slug, status, class:classes(grade)").eq("created_by", session.userId).order("created_at", { ascending: false }),
+    supabase.from("courses").select("id, title, slug, status, thumbnail_url, class:classes(grade), subject:subjects(name, slug)").eq("created_by", session.userId).order("created_at", { ascending: false }),
     supabase.rpc("get_teacher_student_progress"),
     supabase.rpc("get_teacher_assessment_analytics"),
     supabase.rpc("get_teacher_grading_queue"),
@@ -97,18 +95,19 @@ export default async function TeacherDashboardPage() {
             <ul className="grid gap-4 sm:grid-cols-2">
               {courses.slice(0, 4).map((c) => {
                 const grade = (Array.isArray(c.class) ? c.class[0]?.grade : c.class?.grade) ?? 9;
+                const subject = Array.isArray(c.subject) ? c.subject[0] : c.subject;
                 return (
-                  <li key={c.id} className="overflow-hidden rounded-card border border-sage-200 bg-white shadow-card">
-                    <div className="aspect-[3/1]"><LandscapeArt variant={VARIANT[grade] ?? "hills"} /></div>
+                  <li key={c.id} className="group overflow-hidden rounded-2xl border border-sage-200 bg-white shadow-card transition hover:-translate-y-1 hover:border-brand-300 hover:shadow-lift">
+                    <div className="aspect-[1.95/1]"><CourseCover grade={grade} subject={subject} courseTitle={c.title} thumbnailUrl={c.thumbnail_url} /></div>
                     <div className="p-4">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-brand-700">Class {grade}</span>
-                        <span className={`rounded-pill px-2 py-0.5 text-xs font-semibold capitalize ${c.status === "published" ? "bg-brand-100 text-brand-800" : "bg-amber-100 text-amber-800"}`}>{c.status}</span>
+                        <span className="text-xs font-bold text-brand-700">Class {grade}{subject?.name ? ` · ${subject.name}` : ""}</span>
+                        <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold capitalize ${c.status === "published" ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}>{c.status}</span>
                       </div>
-                      <p className="mt-1 font-bold leading-snug">
-                        {c.status === "published" ? <Link href={`/courses/${c.slug}`} className="hover:underline">{c.title}</Link> : c.title}
+                      <p className="mt-2 font-bold leading-snug text-forest-950">
+                        {c.status === "published" ? <Link href={`/courses/${c.slug}`} className="hover:text-brand-700">{c.title}</Link> : c.title}
                       </p>
-                      <p className="mt-1 text-xs text-forest-600">{studentsByCourse.get(c.title)?.size ?? 0} students</p>
+                      <p className="mt-2 text-xs text-forest-600">{studentsByCourse.get(c.title)?.size ?? 0} students enrolled</p>
                     </div>
                   </li>
                 );

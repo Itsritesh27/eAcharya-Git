@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ListTree } from "lucide-react";
 import { ChapterAccordion, type Chapter } from "@/components/courses/chapter-accordion";
-import { LandscapeArt, type LandscapeVariant } from "@/components/landing/landscape-art";
+import { CourseCover } from "@/components/curriculum/course-cover";
 import { RESOURCE_TYPE_INFO } from "@/components/resources/resource-icon";
 import { createClient } from "@/lib/supabase/server";
 import { PageShell } from "@/components/layout/page-shell";
@@ -18,8 +18,6 @@ import { computeCourseProgress } from "@/lib/learning/progress";
 import { timed } from "@/lib/perf";
 
 type Params = Promise<{ slug: string }>;
-
-const VARIANT: Record<number, LandscapeVariant> = { 9: "hills", 10: "farmland", 11: "peaks", 12: "city" };
 
 export const dynamic = "force-dynamic";
 
@@ -90,31 +88,30 @@ export default async function CourseDetailPage({ params }: { params: Params }) {
           All courses
         </Link>
 
-        <header className="mt-4 overflow-hidden rounded-card border border-sage-200 bg-white shadow-card">
-          <div className="grid gap-0 md:grid-cols-[260px_1fr_280px]">
-            <div className="hidden md:block">
-              <LandscapeArt variant={VARIANT[course.class?.grade ?? 9] ?? "hills"} />
-            </div>
-            <div className="p-5 sm:p-6">
+        <header className="mt-4 overflow-hidden rounded-3xl border border-sage-200 bg-white shadow-card">
+          <div className="h-40 sm:h-56 lg:h-64">
+            <CourseCover grade={course.class?.grade} subject={course.subject} courseTitle={course.title} thumbnailUrl={course.thumbnail_url} />
+          </div>
+          <div className="grid gap-0 md:grid-cols-[minmax(0,1fr)_280px]">
+            <div className="p-5 sm:p-7">
               <div className="flex flex-wrap gap-2">
-                <span className="rounded-pill bg-brand-100 px-2.5 py-0.5 text-xs font-semibold text-brand-800">{course.class?.name}</span>
-                <span className="rounded-pill bg-sage-100 px-2.5 py-0.5 text-xs font-medium text-forest-700">{course.subject?.name ?? "Course"}</span>
+                <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-800 ring-1 ring-inset ring-brand-100">{course.class?.name}</span>
+                <span className="rounded-full bg-sage-100 px-3 py-1 text-xs font-semibold text-forest-700">{course.subject?.name ?? "Course"}</span>
               </div>
-              <h1 className="mt-2 text-2xl font-extrabold sm:text-3xl">{course.title}</h1>
-              <p className="mt-2 text-sm text-forest-600">{course.description}</p>
-              <p className="mt-3 text-xs text-forest-500">
-                {units.length} chapter{units.length === 1 ? "" : "s"} · {lessonIds.length} video lesson{lessonIds.length === 1 ? "" : "s"}
-              </p>
+              <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-forest-950 sm:text-3xl">{course.title}</h1>
+              <p className="mt-2 max-w-3xl text-sm leading-6 text-forest-600">{course.description}</p>
+              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-forest-500">
+                <span>{units.length} chapter{units.length === 1 ? "" : "s"}</span>
+                <span>{lessonIds.length} video lesson{lessonIds.length === 1 ? "" : "s"}</span>
+              </div>
             </div>
-            <div className="flex flex-col justify-center gap-3 border-t border-sage-100 bg-sage-50/60 p-5 md:border-l md:border-t-0">
+            <div className="flex flex-col justify-center gap-3 border-t border-sage-100 bg-sage-50/70 p-5 sm:p-6 md:border-l md:border-t-0">
               {!viewer ? (
                 <ButtonLink href={`/sign-in?next=${encodeURIComponent(`/courses/${course.slug}`)}`}>Sign in to enrol</ButtonLink>
               ) : enrolled ? (
                 <>
                   <ProgressBar progress={progress} label="Course progress" />
-                  {nextLessonId && (
-                    <ButtonLink href={`/tutorials/${nextLessonId}`}>{progress.completed > 0 ? "Continue learning" : "Start learning"}</ButtonLink>
-                  )}
+                  {nextLessonId && <ButtonLink href={`/tutorials/${nextLessonId}`}>{progress.completed > 0 ? "Continue learning" : "Start learning"}</ButtonLink>}
                 </>
               ) : isStudent ? (
                 <EnrollButton courseId={course.id} />
