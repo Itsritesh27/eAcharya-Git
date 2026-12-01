@@ -1,7 +1,6 @@
 import { updateAdminCourseAction } from "@/lib/admin/actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
-import { StatusBadge } from "@/components/ui/status-badge";
 
 type CourseRow = {
   id: string;

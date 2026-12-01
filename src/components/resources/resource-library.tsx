@@ -4,6 +4,7 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ResourceCard } from "./resource-card";
+import { OpenResources } from "./open-resources";
 import { RESOURCE_TYPE_INFO, RESOURCE_TYPES, isResourceType } from "./resource-icon";
 import {
   getBookmarkedResourceIds,
@@ -81,6 +82,8 @@ export async function ResourceLibrary({
     <div>
       <h1 className="text-2xl font-extrabold sm:text-3xl">e-Content Library</h1>
       <p className="mt-1 text-forest-600">Notes, PDFs, presentations, infographics and links for your Geography and Economics courses.</p>
+
+      <OpenResources />
 
       <form method="get" action={basePath} className="mt-6 rounded-card border border-sage-200 bg-white p-4 shadow-card">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

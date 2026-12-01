@@ -6,7 +6,6 @@ import { ScheduleForm } from "@/components/live/schedule-form";
 import { SessionCard } from "@/components/live/session-card";
 import { Card, CardBody } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "@/components/ui/page-header";
 import { requireRole } from "@/lib/auth/session";
 import { getTeacherCourses, listSessions } from "@/lib/live-sessions/data";
 import { isLiveKitConfigured } from "@/lib/live-sessions/livekit";
@@ -22,7 +21,8 @@ export default async function TeacherLivePage() {
 
   return (
     <>
-      <PageHeader eyebrow="Teacher workspace" title="Live classes" description="Schedule a class for a course. Enrolled students can join directly from eAcharya." breadcrumbs={[{ label: "Dashboard", href: "/dashboard/teacher" }, { label: "Live classes" }]} />
+      <h1 className="text-2xl font-extrabold sm:text-3xl">Live Classes</h1>
+      <p className="mt-1 text-forest-600">Schedule a class for one of your courses. Enrolled students join right here on eAcharya.</p>
 
       {missingSchema && (
         <div className="mt-6 flex gap-3 rounded-card border border-amber-300 bg-amber-50 p-5 text-sm text-forest-800">

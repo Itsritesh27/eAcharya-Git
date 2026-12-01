@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { BackToAdmin, QueueFilters, ReportQueue, StatusCounts } from "@/components/forum/moderation-sections";
-import { PageHeader } from "@/components/ui/page-header";
 import { requireRole } from "@/lib/auth/session";
 import { parsePage } from "@/lib/forum/categories";
 import {
@@ -37,7 +36,15 @@ export default async function ForumReportsPage({ searchParams }: { searchParams:
 
   return (
     <>
-      <PageHeader eyebrow="Administration" title="Forum reports" description="Review member reports. Hiding content is reversible; every moderation action is recorded." breadcrumbs={[{ label: "Admin overview", href: "/dashboard/admin" }, { label: "Forum reports" }]} action={<BackToAdmin />} />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-extrabold sm:text-3xl">Forum reports</h1>
+          <p className="mt-1 max-w-2xl text-forest-600">
+            Review what members have reported. Hiding is reversible and nothing is deleted. Every action is recorded with your name and the time.
+          </p>
+        </div>
+        <BackToAdmin />
+      </div>
       <div className="mt-6"><StatusCounts counts={counts} filters={filters} /></div>
       <QueueFilters filters={filters} />
       <ReportQueue result={result} filters={filters} />

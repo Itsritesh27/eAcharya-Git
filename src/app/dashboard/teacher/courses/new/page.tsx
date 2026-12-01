@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 
 import { CreateCourseForm } from "@/components/courses/create-course-form";
 import { Card, CardBody } from "@/components/ui/card";
-import { PageHeader } from "@/components/ui/page-header";
 import { requireRole } from "@/lib/auth/session";
 import { getActiveClasses } from "@/lib/data/curriculum";
 import { createClient } from "@/lib/supabase/server";
@@ -19,8 +18,9 @@ export default async function CreateCoursePage() {
 
   return (
     <>
-      <PageHeader eyebrow="Teacher workspace" title="Create course" description="New courses start as drafts and must be published before students can enrol." breadcrumbs={[{ label: "Dashboard", href: "/dashboard/teacher" }, { label: "My courses", href: "/dashboard/teacher/courses" }, { label: "Create course" }]} />
-      <Card className="max-w-2xl">
+      <h1 className="text-2xl font-extrabold sm:text-3xl">Create Course</h1>
+      <p className="mt-1 text-forest-600">New courses start as drafts that only you and administrators can see.</p>
+      <Card className="mt-8 max-w-2xl">
         <CardBody>
           <CreateCourseForm
             classes={classes.map((c) => ({ id: c.id, label: `Class ${c.grade}` }))}

@@ -23,7 +23,6 @@ import {
   resourceTitleFromName,
 } from "@/lib/teacher-videos/resource-files";
 import { MAX_TITLE, youtubeThumbnail } from "@/lib/teacher-videos/links";
-import { StatusBadge } from "@/components/ui/status-badge";
 import type { ChapterVideo } from "@/lib/teacher-videos/data";
 
 export function VideoList({
@@ -31,14 +30,12 @@ export function VideoList({
   videos,
   locked,
   currentUserId,
-  analyticsAvailable,
 }: {
   unitId: string;
   videos: ChapterVideo[];
   /** True when the course is published: lessons cannot be edited by teachers then. */
   locked: boolean;
   currentUserId: string;
-  analyticsAvailable: boolean;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState<string | null>(null);
@@ -48,17 +45,6 @@ export function VideoList({
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const [busyLesson, setBusyLesson] = useState<string | null>(null);
-  const dateFormatter = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
-  const clock = (seconds: number | null) => {
-    if (seconds === null || !Number.isFinite(seconds) || seconds < 0) return "—";
-    const value = Math.round(seconds);
-    return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, "0")}`;
-  };
-  const dateLabel = (value: string | null) => {
-    if (!value) return "No learner activity yet";
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? "—" : dateFormatter.format(date);
-  };
 
   /** Upload study material(s) for an existing lesson, then save them so students see them at once. */
   async function addMaterials(lessonId: string, files: FileList | null, current: number) {
@@ -159,9 +145,8 @@ export function VideoList({
       <ol className="divide-y divide-sage-100 rounded-card border border-sage-200 bg-white shadow-card">
         {videos.map((v, i) => (
           <li key={v.lessonId} className="p-3">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-            <div className="flex min-w-0 items-start gap-3">
-            <span className="w-6 shrink-0 pt-1 text-center text-sm font-semibold text-forest-600">{i + 1}</span>
+            <div className="flex items-center gap-3">
+            <span className="w-6 shrink-0 text-center text-sm font-semibold text-forest-600">{i + 1}</span>
             <div className="h-12 w-20 shrink-0 overflow-hidden rounded-lg bg-sage-100">
               {v.youtubeId ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -180,11 +165,10 @@ export function VideoList({
               ) : (
                 <p className="truncate font-medium">{v.title}</p>
               )}
-              <div className="mt-1 flex flex-wrap items-center gap-2">
-                <span className="text-xs text-forest-600">{v.videoUrl ? (v.key ? (v.youtubeId ? "YouTube" : "Video file") : "Unsupported video link") : "Missing video content"}</span>
-                <StatusBadge label={v.isPublished ? "Published" : "Hidden"} tone={v.isPublished ? "success" : "warning"} />
-                <span className="text-[11px] text-forest-500">Updated {dateLabel(v.updatedAt)}</span>
-              </div>
+              <p className="text-xs text-forest-600">
+                {v.videoUrl ? (v.key ? (v.youtubeId ? "YouTube" : "Video file") : "Unsupported video link") : "Missing video content"} ·{" "}
+                {v.isPublished ? "Visible to students" : "Hidden from students"}
+              </p>
               {v.videoUrl && v.key ? (
                 <Link href={`/tutorials/${v.lessonId}`} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:underline">
                   Preview lesson in student view <span aria-hidden>↗</span>
@@ -192,7 +176,7 @@ export function VideoList({
               ) : null}
             </div>
             {(!locked || v.uploadedBy === currentUserId) ? (
-              <div className="flex shrink-0 justify-end gap-1 self-end sm:self-start">
+              <div className="flex shrink-0 gap-1">
                 {!locked && editing === v.lessonId ? (
                   <>
                     <Button size="sm" onClick={() => saveTitle(v.lessonId)} disabled={pending} aria-label="Save title">
@@ -227,22 +211,7 @@ export function VideoList({
               </div>
             ) : null}
             </div>
-            </div>
-            <div className="mt-3 sm:ml-9">
-              {!analyticsAvailable ? (
-                <p className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">Playback analytics are not enabled yet. Apply <code>20261201000002_teacher_video_watch_analytics.sql</code> in Supabase to display aggregated learner activity.</p>
-              ) : (v.startedCount > 0 || v.completedCount > 0 || v.lastViewedAt) ? (
-                <div className="mb-3 grid grid-cols-2 gap-2 rounded-xl border border-sage-200 bg-sage-50/70 p-3 text-xs sm:grid-cols-4">
-                  <div><p className="text-forest-500">Started by</p><p className="mt-0.5 font-bold text-forest-900">{v.startedCount} students</p></div>
-                  <div><p className="text-forest-500">Completed by</p><p className="mt-0.5 font-bold text-forest-900">{v.completedCount} students</p></div>
-                  <div><p className="text-forest-500">Avg. saved position</p><p className="mt-0.5 font-bold text-forest-900">{clock(v.averageSavedPositionSeconds)}</p></div>
-                  <div><p className="text-forest-500">Last viewed</p><p className="mt-0.5 font-bold text-forest-900">{dateLabel(v.lastViewedAt)}</p></div>
-                </div>
-              ) : (
-                <p className="mb-3 text-xs text-forest-500">No learner playback activity recorded yet.</p>
-              )}
-              {analyticsAvailable && v.startedCount > 0 ? <p className="mb-3 text-[10px] leading-4 text-forest-500">Metrics use each learner&apos;s latest saved playback position. They do not represent total minutes watched.</p> : null}
-
+            <div className="mt-2 pl-9">
               {transcriptEditing === v.lessonId ? (
                 <div className="space-y-2 rounded-xl border border-sage-200 bg-sage-50/70 p-3">
                   <label htmlFor={`edit-transcript-${v.lessonId}`} className="block text-sm font-semibold text-forest-800">
@@ -301,7 +270,7 @@ export function VideoList({
                 </button>
               )}
             </div>
-            <div className="mt-2 space-y-1 text-xs">
+            <div className="mt-2 space-y-1 pl-9 text-xs">
               {v.resources.map((r) => (
                 <div key={r.id} className="flex items-center gap-2 text-forest-700">
                   <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden />

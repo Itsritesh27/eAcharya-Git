@@ -4,7 +4,6 @@ import { ClipboardList, Clock } from "lucide-react";
 import { AvailabilityBadge } from "@/components/assessments/availability-badge";
 
 import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "@/components/ui/page-header";
 import { requireRole } from "@/lib/auth/session";
 import { listStudentAssessments } from "@/lib/assessments/student-data";
 

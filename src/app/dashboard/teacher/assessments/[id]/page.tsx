@@ -6,7 +6,6 @@ import { z } from "zod";
 import { AssessmentEditor } from "@/components/assessments/assessment-editor";
 import { requireRole } from "@/lib/auth/session";
 import { fetchOwnedAssessment, getTeacherCourses, loadEditorQuestions } from "@/lib/assessments/data";
-import { loadAssessmentAttachmentViews } from "@/lib/assessments/attachment-data";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Edit assessment" };
@@ -33,10 +32,9 @@ export default async function EditAssessmentPage({
   const assessment = await fetchOwnedAssessment(supabase, id, session.userId);
   if (!assessment) notFound();
 
-  const [questions, courses, attachments] = await Promise.all([
+  const [questions, courses] = await Promise.all([
     loadEditorQuestions(supabase, id),
     getTeacherCourses(session.userId),
-    loadAssessmentAttachmentViews(supabase, id),
   ]);
   const units = courses.find((c) => c.id === assessment.courseId)?.units ?? [];
   const tab = sp.tab === "preview" || sp.tab === "settings" ? sp.tab : "questions";
@@ -50,7 +48,6 @@ export default async function EditAssessmentPage({
         assessment={assessment}
         units={units}
         initialQuestions={questions}
-        initialAttachments={attachments}
         created={sp.created === "1"}
         openPublish={sp.publish === "1"}
         initialTab={tab}

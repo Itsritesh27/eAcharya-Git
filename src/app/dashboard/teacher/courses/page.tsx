@@ -41,7 +41,7 @@ export default async function TeacherCoursesPage() {
                   <div className="p-4 sm:p-5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-brand-700">Class {grade}{subject?.name ? ` · ${subject.name}` : ""}</span>
-                      <StatusBadge label={c.status === "published" ? "Published" : "Draft"} tone={c.status === "published" ? "success" : "warning"} />
+                      <StatusBadge status={c.status} />
                     </div>
                     <p className="mt-2 font-bold leading-snug text-forest-950">
                       {c.status === "published" ? <Link href={`/courses/${c.slug}`} className="hover:text-brand-700">{c.title}</Link> : c.title}

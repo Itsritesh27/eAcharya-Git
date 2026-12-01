@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 import { useEffect, useRef, useState } from "react";
-import { AlertCircle, CheckCircle2, Cloud, CloudOff, LoaderCircle, RefreshCw, Clock3, ChevronLeft, ChevronRight, FileText, Image as ImageIcon, Paperclip, UploadCloud, Trash2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, Cloud, CloudOff, LoaderCircle, RefreshCw, Clock3, ChevronLeft, ChevronRight } from "lucide-react";
 import { AnswerAutosaver, bindOnlineEvents, type AutosaveSnapshot } from "@/lib/assessments/autosave";
 import { getAttemptAnswersAction, saveAnswerAction } from "@/lib/assessments/answer-actions";
 import { submitAttemptAction } from "@/lib/assessments/attempt-actions";
@@ -11,25 +11,13 @@ import { Card, CardBody } from "@/components/ui/card";
 import { answerInstruction, marksLabel, optionLabel } from "@/lib/assessments/paper-view";
 import type { StudentQuestion } from "@/lib/assessments/paper";
 import type { AnswerPayload } from "@/lib/assessments/answers";
-import { createClient } from "@/lib/supabase/client";
-import type { AssessmentAttachmentView, AttemptAnswerAttachmentView } from "@/lib/assessments/attachment-data";
-
-const ASSESSMENT_FILE_BUCKET = "assessment-files";
-const MAX_ANSWER_FILE_BYTES = 20 * 1024 * 1024;
-const ANSWER_FILE_TYPES = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp"]);
 
 /**
  * Phase E3: restores the server-confirmed answer snapshot and connects every input to the existing
- * revision-aware autosave engine. Question content and answer records use server actions; PDF/image uploads
- * use the private Storage bucket with RLS and a server-validated upload authorization function.
+ * revision-aware autosave engine. The browser never talks directly to Supabase; server actions and
+ * database functions remain the authorization boundary.
  */
-export function QuestionPaper({ questions, attemptId, secondsRemaining, promptAttachments = [], initialAnswerAttachments = [] }: {
-  questions: StudentQuestion[];
-  attemptId: string;
-  secondsRemaining: number | null;
-  promptAttachments?: AssessmentAttachmentView[];
-  initialAnswerAttachments?: AttemptAnswerAttachmentView[];
-}) {
+export function QuestionPaper({ questions, attemptId, secondsRemaining }: { questions: StudentQuestion[]; attemptId: string; secondsRemaining: number | null }) {
   const questionRefs = useRef<Array<HTMLLIElement | null>>([]);
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [showReview, setShowReview] = useState(false);
@@ -49,13 +37,6 @@ export function QuestionPaper({ questions, attemptId, secondsRemaining, promptAt
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [finalStatus, setFinalStatus] = useState<"submitted" | "expired" | null>(null);
-  const [answerFiles, setAnswerFiles] = useState<Record<string, AttemptAnswerAttachmentView[]>>(() => {
-    const grouped: Record<string, AttemptAnswerAttachmentView[]> = {};
-    for (const file of initialAnswerAttachments) grouped[file.questionId] = [...(grouped[file.questionId] ?? []), file];
-    return grouped;
-  });
-  const [uploadingQuestion, setUploadingQuestion] = useState<string | null>(null);
-  const [fileErrors, setFileErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (secondsRemaining === null) return;
@@ -125,70 +106,8 @@ export function QuestionPaper({ questions, attemptId, secondsRemaining, promptAt
     saverRef.current?.retryNow();
   }
 
-  async function uploadAnswerFile(questionId: string, file: File | undefined) {
-    if (!file || uploadingQuestion || finalStatus || snapshot.closed) return;
-    setUploadingQuestion(questionId);
-    setFileErrors((old) => ({ ...old, [questionId]: "" }));
-    try {
-      if (!ANSWER_FILE_TYPES.has(file.type) || file.size < 1 || file.size > MAX_ANSWER_FILE_BYTES) {
-        throw new Error("Choose a PDF, JPG, PNG or WebP file up to 20 MB.");
-      }
-      const supabase = createClient();
-      const { data: { user }, error: authError } = await supabase.auth.getUser();
-      if (authError || !user) throw new Error("Please sign in again before uploading your answer.");
-      const { data: allowed, error: permissionError } = await supabase.rpc("can_upload_assessment_answer_file", { p_attempt: attemptId, p_question: questionId });
-      if (permissionError || allowed !== true) throw new Error("This written question is no longer accepting file uploads.");
-      const { count, error: countError } = await supabase.from("attempt_answer_attachments")
-        .select("id", { count: "exact", head: true }).eq("attempt_id", attemptId).eq("question_id", questionId);
-      if (countError || (count ?? 0) >= 5) throw new Error("You can attach up to five files to each written question.");
-      const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "_").slice(-120) || "attachment";
-      const path = `answers/${attemptId}/${questionId}/${crypto.randomUUID()}-${safeName}`;
-      const { error: uploadError } = await supabase.storage.from(ASSESSMENT_FILE_BUCKET).upload(path, file, { contentType: file.type, upsert: false });
-      if (uploadError) throw new Error(uploadError.message || "The file could not be uploaded.");
-      const { data, error: insertError } = await supabase.from("attempt_answer_attachments").insert({
-        attempt_id: attemptId, question_id: questionId, uploaded_by: user.id, storage_path: path,
-        file_name: file.name.slice(0, 255), mime_type: file.type, size_bytes: file.size,
-      }).select("id").single();
-      if (insertError || !data) {
-        await supabase.storage.from(ASSESSMENT_FILE_BUCKET).remove([path]);
-        throw new Error(insertError?.message || "The file could not be linked to your answer.");
-      }
-      const { data: signed, error: signedError } = await supabase.storage.from(ASSESSMENT_FILE_BUCKET).createSignedUrl(path, 60 * 60);
-      if (signedError || !signed?.signedUrl) throw new Error("File saved, but its preview link could not be created. Refresh the page.");
-      setAnswerFiles((old) => ({ ...old, [questionId]: [...(old[questionId] ?? []), { id: data.id, questionId, fileName: file.name, mimeType: file.type, sizeBytes: file.size, url: signed.signedUrl }] }));
-    } catch (error) {
-      setFileErrors((old) => ({ ...old, [questionId]: error instanceof Error ? error.message : "The file could not be uploaded." }));
-    } finally {
-      setUploadingQuestion(null);
-    }
-  }
-
-  async function removeAnswerFile(questionId: string, fileId: string) {
-    if (uploadingQuestion || finalStatus || snapshot.closed) return;
-    setUploadingQuestion(questionId);
-    try {
-      const supabase = createClient();
-      const { data, error } = await supabase.from("attempt_answer_attachments").select("storage_path")
-        .eq("id", fileId).eq("uploaded_by", (await supabase.auth.getUser()).data.user?.id ?? "").maybeSingle();
-      if (error || !data) throw new Error("File not found or access denied.");
-      const { error: storageError } = await supabase.storage.from(ASSESSMENT_FILE_BUCKET).remove([data.storage_path]);
-      if (storageError) throw new Error("The file could not be removed from storage.");
-      const { error: deleteError } = await supabase.from("attempt_answer_attachments").delete().eq("id", fileId);
-      if (deleteError) throw new Error("The file object was removed but its record could not be cleaned up.");
-      setAnswerFiles((old) => ({ ...old, [questionId]: (old[questionId] ?? []).filter((file) => file.id !== fileId) }));
-    } catch (error) {
-      setFileErrors((old) => ({ ...old, [questionId]: error instanceof Error ? error.message : "The file could not be removed." }));
-    } finally {
-      setUploadingQuestion(null);
-    }
-  }
-
   async function confirmAndSubmit() {
     if (submitting || finalStatus) return;
-    if (uploadingQuestion) {
-      setSubmitError("Please wait for your file upload to finish before submitting.");
-      return;
-    }
     setSubmitting(true);
     setSubmitError(null);
     try {
@@ -228,8 +147,8 @@ export function QuestionPaper({ questions, attemptId, secondsRemaining, promptAt
   const statuses = Object.values(snapshot.questions);
   const answeredCount = questions.filter((q) => {
     const answer = snapshot.questions[q.id]?.answer ?? null;
-    const textOrChoiceAnswered = answer !== null && ("text" in answer ? answer.text.trim().length > 0 : "optionIds" in answer ? answer.optionIds.length > 0 : true);
-    return textOrChoiceAnswered || (answerFiles[q.id]?.length ?? 0) > 0;
+    if (answer === null) return false;
+    return "text" in answer ? answer.text.trim().length > 0 : "optionIds" in answer ? answer.optionIds.length > 0 : true;
   }).length;
   const timeExpired = secondsLeft !== null && secondsLeft <= 0;
   const formatTime = (total: number) => `${Math.floor(total / 3600).toString().padStart(2, "0")}:${Math.floor((total % 3600) / 60).toString().padStart(2, "0")}:${(total % 60).toString().padStart(2, "0")}`;
@@ -292,14 +211,6 @@ export function QuestionPaper({ questions, attemptId, secondsRemaining, promptAt
       </div>
       {restoreError && <div role="alert" className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900"><CloudOff className="mr-2 inline h-4 w-4" aria-hidden />{restoreError} Refresh the page to try again.</div>}
       {timeExpired && <div role="alert" className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">Your countdown has reached zero. The server controls the official deadline, so your attempt may no longer accept answers. Please do not refresh until the status above confirms saved answers.</div>}
-      {promptAttachments.length > 0 && (
-        <section className="rounded-xl border border-brand-200 bg-brand-50/60 p-4" aria-label="Teacher provided files">
-          <h3 className="flex items-center gap-2 text-sm font-bold text-forest-900"><Paperclip className="h-4 w-4" aria-hidden /> Files provided by your teacher</h3>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {promptAttachments.map((file) => <li key={file.id}><a href={file.url} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-brand-200 bg-white px-3 py-2 text-sm font-semibold text-brand-800 hover:bg-brand-50">{file.mimeType === "application/pdf" ? <FileText className="h-4 w-4" aria-hidden /> : <ImageIcon className="h-4 w-4" aria-hidden />}{file.fileName}</a></li>)}
-          </ul>
-        </section>
-      )}
       {showReview ? (
         <section aria-labelledby="review-heading" className="space-y-4 rounded-xl border border-sage-200 bg-white p-4 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -322,7 +233,7 @@ export function QuestionPaper({ questions, attemptId, secondsRemaining, promptAt
           <ol className="divide-y divide-sage-200 rounded-lg border border-sage-200" aria-label="Answer review list">
             {questions.map((q, i) => {
               const answer = snapshot.questions[q.id]?.answer ?? null;
-              const answered = (answer !== null && ("text" in answer ? answer.text.trim().length > 0 : "optionIds" in answer ? answer.optionIds.length > 0 : true)) || (answerFiles[q.id]?.length ?? 0) > 0;
+              const answered = answer !== null && ("text" in answer ? answer.text.trim().length > 0 : "optionIds" in answer ? answer.optionIds.length > 0 : true);
               return (
                 <li key={q.id} className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0 flex-1">
@@ -343,13 +254,13 @@ export function QuestionPaper({ questions, attemptId, secondsRemaining, promptAt
               <p className="text-sm text-amber-950">We will first make sure every pending answer has been saved. The server will then verify your attempt and deadline.</p>
               <div className="flex flex-wrap justify-end gap-3">
                 <button type="button" disabled={submitting} onClick={() => setConfirmSubmit(false)} className="min-h-11 rounded-lg border border-amber-400 px-4 py-2 text-sm font-semibold disabled:opacity-50">Go back</button>
-                <button type="button" disabled={submitting || Boolean(uploadingQuestion) || !ready || Boolean(restoreError) || snapshot.closed || timeExpired} onClick={confirmAndSubmit} className="inline-flex items-center gap-2 rounded-lg bg-red-700 px-4 py-2 text-sm font-bold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50">{submitting ? "Saving and submitting…" : "Confirm final submission"}</button>
+                <button type="button" disabled={submitting || !ready || Boolean(restoreError) || snapshot.closed || timeExpired} onClick={confirmAndSubmit} className="inline-flex items-center gap-2 rounded-lg bg-red-700 px-4 py-2 text-sm font-bold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50">{submitting ? "Saving and submitting…" : "Confirm final submission"}</button>
               </div>
             </div>
           ) : (
             <div className="flex flex-wrap justify-end gap-3">
               <button type="button" onClick={() => { setShowReview(false); goToQuestion(0); }} className="rounded-lg border border-sage-300 px-4 py-2 text-sm font-semibold hover:bg-sage-50">Back to questions</button>
-              <button type="button" disabled={!ready || Boolean(uploadingQuestion) || Boolean(restoreError) || snapshot.closed || timeExpired || submitting} onClick={() => { setSubmitError(null); setConfirmSubmit(true); }} className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-bold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50">Submit assessment</button>
+              <button type="button" disabled={!ready || Boolean(restoreError) || snapshot.closed || timeExpired || submitting} onClick={() => { setSubmitError(null); setConfirmSubmit(true); }} className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-bold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50">Submit assessment</button>
             </div>
           )}
         </section>
@@ -360,7 +271,7 @@ export function QuestionPaper({ questions, attemptId, secondsRemaining, promptAt
         <div className="flex flex-wrap gap-2">
           {questions.map((q, i) => {
             const answer = snapshot.questions[q.id]?.answer ?? null;
-            const answered = (answer !== null && ("text" in answer ? answer.text.trim().length > 0 : "optionIds" in answer ? answer.optionIds.length > 0 : true)) || (answerFiles[q.id]?.length ?? 0) > 0;
+            const answered = answer !== null && ("text" in answer ? answer.text.trim().length > 0 : "optionIds" in answer ? answer.optionIds.length > 0 : true);
             return <button key={q.id} type="button" onClick={() => goToQuestion(i)} aria-current={currentQuestion === i ? "step" : undefined} aria-label={`Question ${i + 1}${answered ? ", answered" : ", unanswered"}`} className={`h-11 min-w-11 rounded-lg border px-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-500 ${currentQuestion === i ? "border-brand-700 bg-brand-700 text-white" : answered ? "border-emerald-300 bg-emerald-50 text-emerald-900" : "border-sage-300 bg-white text-forest-800"}`}>{i + 1}</button>;
           })}
         </div>
@@ -447,7 +358,6 @@ export function QuestionPaper({ questions, attemptId, secondsRemaining, promptAt
                       <label htmlFor={`answer-${q.id}`} className="text-sm font-semibold">Your answer</label>
                       <input id={`answer-${q.id}`} type="text" maxLength={500} value={answer !== null && "text" in answer ? answer.text : ""} onChange={(event) => setAnswer(q.id, event.target.value ? { text: event.target.value } : null)} placeholder="Type your answer here" className="w-full rounded-xl border border-sage-300 bg-white px-3 py-3 text-sm text-forest-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200" />
                       <p className="text-right text-xs text-forest-500">{answer !== null && "text" in answer ? answer.text.length : 0}/500</p>
-                      <AnswerFileControls questionId={q.id} files={answerFiles[q.id] ?? []} busy={uploadingQuestion === q.id} error={fileErrors[q.id]} disabled={!ready || Boolean(restoreError) || snapshot.closed || timeExpired || Boolean(uploadingQuestion) || Boolean(finalStatus)} onUpload={(file) => void uploadAnswerFile(q.id, file)} onRemove={(fileId) => void removeAnswerFile(q.id, fileId)} />
                     </div>
                   )}
 
@@ -456,7 +366,6 @@ export function QuestionPaper({ questions, attemptId, secondsRemaining, promptAt
                       <label htmlFor={`answer-${q.id}`} className="text-sm font-semibold">Your answer</label>
                       <textarea id={`answer-${q.id}`} rows={5} maxLength={10000} value={answer !== null && "text" in answer ? answer.text : ""} onChange={(event) => setAnswer(q.id, event.target.value ? { text: event.target.value } : null)} placeholder="Write your answer in detail" className="w-full resize-y rounded-xl border border-sage-300 bg-white px-3 py-3 text-sm text-forest-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200" />
                       <p className="text-right text-xs text-forest-500">{answer !== null && "text" in answer ? answer.text.length : 0}/10,000</p>
-                      <AnswerFileControls questionId={q.id} files={answerFiles[q.id] ?? []} busy={uploadingQuestion === q.id} error={fileErrors[q.id]} disabled={!ready || Boolean(restoreError) || snapshot.closed || timeExpired || Boolean(uploadingQuestion) || Boolean(finalStatus)} onUpload={(file) => void uploadAnswerFile(q.id, file)} onRemove={(fileId) => void removeAnswerFile(q.id, fileId)} />
                     </div>
                   )}
                 </CardBody>
@@ -472,38 +381,5 @@ export function QuestionPaper({ questions, attemptId, secondsRemaining, promptAt
       </>
       )}
     </>
-  );
-}
-
-
-function AnswerFileControls({
-  questionId,
-  files,
-  busy,
-  error,
-  disabled,
-  onUpload,
-  onRemove,
-}: {
-  questionId: string;
-  files: AttemptAnswerAttachmentView[];
-  busy: boolean;
-  error?: string;
-  disabled: boolean;
-  onUpload: (file: File | undefined) => void;
-  onRemove: (id: string) => void;
-}) {
-  return (
-    <div className="space-y-2 rounded-xl border border-dashed border-sage-300 bg-sage-50/60 p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div><p className="text-sm font-semibold text-forest-900">Attach handwritten work or supporting files</p><p className="text-xs text-forest-600">PDF, JPG, PNG or WebP · up to 20 MB each · maximum five files</p></div>
-        <label className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm font-semibold text-forest-800 hover:bg-sage-50 ${disabled || files.length >= 5 ? "pointer-events-none opacity-50" : ""}`}>
-          <UploadCloud className="h-4 w-4" aria-hidden /> {busy ? "Uploading…" : "Upload file"}
-          <input className="sr-only" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" disabled={disabled || busy || files.length >= 5} onChange={(e) => { onUpload(e.target.files?.[0]); e.currentTarget.value = ""; }} aria-label={`Upload written work for question ${questionId}`} />
-        </label>
-      </div>
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-      {files.length > 0 && <ul className="space-y-1">{files.map((file) => <li key={file.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-3 py-2"><a href={file.url} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-2 break-all text-sm font-medium text-brand-800 hover:underline">{file.mimeType === "application/pdf" ? <FileText className="h-4 w-4 shrink-0" aria-hidden /> : <ImageIcon className="h-4 w-4 shrink-0" aria-hidden />}{file.fileName}</a><button type="button" disabled={disabled || busy} onClick={() => onRemove(file.id)} className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-red-700 disabled:opacity-40"><Trash2 className="h-3.5 w-3.5" aria-hidden />Remove</button></li>)}</ul>}
-    </div>
   );
 }

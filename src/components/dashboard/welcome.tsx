@@ -1,16 +1,18 @@
-import { PageHeader } from "@/components/ui/page-header";
-
-/** Legacy wrapper retained for feature pages while using the shared page-header system. */
 export function Welcome({ name, subtitle }: { name: string; subtitle: string }) {
   const first = name.trim().split(/\s+/)[0];
-  return <PageHeader eyebrow="Dashboard" title={first ? `Welcome, ${first}` : "Welcome"} description={subtitle} />;
+  return (
+    <div className="mb-8">
+      <h1 className="text-2xl font-extrabold sm:text-3xl">{first ? `Welcome, ${first}` : "Welcome"}</h1>
+      <p className="mt-1 text-forest-600">{subtitle}</p>
+    </div>
+  );
 }
 
 export function SectionHeading({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <h2 className="text-lg font-bold tracking-tight text-forest-950">{children}</h2>
-      {action ? <div className="shrink-0">{action}</div> : null}
+    <div className="mb-4 flex items-center justify-between gap-3">
+      <h2 className="text-lg font-bold">{children}</h2>
+      {action}
     </div>
   );
 }

@@ -3,7 +3,6 @@ import { AlertTriangle, GraduationCap } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "@/components/ui/page-header";
 import { requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
@@ -30,9 +29,10 @@ export default async function TeacherStudentsPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Teacher workspace" title="Students" description="Review enrolled learners and their assessment progress across courses." breadcrumbs={[{ label: "Dashboard", href: "/dashboard/teacher" }, { label: "Students" }]} />
+      <h1 className="text-2xl font-extrabold sm:text-3xl">Students</h1>
+      <p className="mt-1 text-forest-600">Learners enrolled in your courses, with their assessment progress.</p>
 
-      <div className="mt-6">
+      <div className="mt-8">
         {error ? (
           <div className="flex gap-3 rounded-card border border-amber-300 bg-amber-50 p-5 text-sm text-forest-800">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" aria-hidden />

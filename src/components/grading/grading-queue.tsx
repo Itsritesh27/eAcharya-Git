@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CheckCircle2, Save, FileText, Image as ImageIcon } from "lucide-react";
+import { CheckCircle2, Save } from "lucide-react";
 import { Card, CardBody } from "@/components/ui/card";
 import { gradeAttemptAnswerAction } from "@/lib/grading/actions";
 
@@ -21,7 +21,6 @@ export type GradingItem = {
   awarded_marks: number | null;
   score_status: string;
   feedback: string | null;
-  attachments?: { id: string; fileName: string; mimeType: string; sizeBytes: number; url: string }[];
 };
 
 function answerText(answer: Record<string, unknown> | null) {
@@ -136,20 +135,6 @@ export function GradingQueue({ items }: { items: GradingItem[] }) {
         <div className="mt-3 rounded-xl border border-sage-200 p-4">
           <h3 className="text-sm font-semibold text-forest-900">Student answer</h3>
           <pre className="mt-2 whitespace-pre-wrap break-words font-sans text-sm text-forest-800">{answerText(item.student_answer)}</pre>
-          {(item.attachments?.length ?? 0) > 0 && (
-            <div className="mt-4 border-t border-sage-100 pt-3">
-              <h4 className="text-xs font-bold uppercase tracking-wide text-forest-600">Uploaded written work</h4>
-              <ul className="mt-2 space-y-2">
-                {item.attachments?.map((file) => (
-                  <li key={file.id} className="flex items-center gap-3 rounded-lg bg-sage-50 p-2.5">
-                    {file.mimeType === "application/pdf" ? <FileText className="h-5 w-5 shrink-0 text-brand-700" aria-hidden /> : <ImageIcon className="h-5 w-5 shrink-0 text-brand-700" aria-hidden />}
-                    <a href={file.url} target="_blank" rel="noreferrer" className="min-w-0 flex-1 break-words text-sm font-semibold text-brand-800 hover:underline">{file.fileName}</a>
-                    <span className="shrink-0 text-xs text-forest-500">{file.sizeBytes >= 1048576 ? `${(file.sizeBytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(file.sizeBytes / 1024))} KB`}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
         </div>
         <div className="mt-4 grid gap-4 md:grid-cols-[160px_1fr]">
           <label className="block text-sm font-semibold text-forest-900">

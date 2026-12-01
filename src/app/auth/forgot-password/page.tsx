@@ -9,7 +9,7 @@ export default function ForgotPasswordPage() {
   return (
     <AuthCard
       title="Reset your password"
-      subtitle="Enter the email address you use for eAcharya. If an account matches, we will send a secure password reset link."
+      subtitle="Enter your email and we will send you a reset link."
       footer={
         <Link href="/sign-in" className="font-semibold text-brand-700 hover:underline">
           Back to sign in

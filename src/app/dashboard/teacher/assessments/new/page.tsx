@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { FilePlus2 } from "lucide-react";
 
 import { SettingsForm } from "@/components/assessments/settings-form";
 import { Card, CardBody } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "@/components/ui/page-header";
 import { requireRole } from "@/lib/auth/session";
 import { getTeacherCourses } from "@/lib/assessments/data";
 
@@ -17,7 +17,10 @@ export default async function NewAssessmentPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Teacher workspace" title="Create assessment" description="Create a mixed-format assessment with MCQs, multiple-select, true/false, short and long answers, plus PDF or image question papers." breadcrumbs={[{ label: "Dashboard", href: "/dashboard/teacher" }, { label: "Assessments", href: "/dashboard/teacher/assessments" }, { label: "Create" }]} />
+      <Link href="/dashboard/teacher/assessments" className="text-sm font-semibold text-brand-700 hover:underline">
+        ← All assessments
+      </Link>
+      <h1 className="mb-6 mt-3 text-2xl font-extrabold sm:text-3xl">Create assessment</h1>
 
       {courses.length === 0 ? (
         <EmptyState

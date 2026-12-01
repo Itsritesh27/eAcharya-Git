@@ -4,7 +4,6 @@ import { AlertTriangle, Video } from "lucide-react";
 import { SectionHeading } from "@/components/dashboard/welcome";
 import { SessionCard } from "@/components/live/session-card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "@/components/ui/page-header";
 import { requireRole } from "@/lib/auth/session";
 import { listSessions } from "@/lib/live-sessions/data";
 

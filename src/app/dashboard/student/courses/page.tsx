@@ -6,7 +6,6 @@ import { SectionHeading } from "@/components/dashboard/welcome";
 import { CourseCard } from "@/components/curriculum/course-card";
 import { EnrollButton } from "@/components/learning/enroll-button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "@/components/ui/page-header";
 import { requireRole } from "@/lib/auth/session";
 import { getPublishedCourses } from "@/lib/data/curriculum";
 import { getEnrolledCourses } from "@/lib/data/learning";
@@ -23,7 +22,8 @@ export default async function StudentCoursesPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Student workspace" title="My courses" description="Pick up where you left off or explore another published course." breadcrumbs={[{ label: "Dashboard", href: "/dashboard/student" }, { label: "My courses" }]} />
+      <h1 className="text-2xl font-extrabold sm:text-3xl">My Courses</h1>
+      <p className="mt-1 text-forest-600">Courses you are enrolled in, and more to explore.</p>
 
       <section aria-labelledby="enrolled-h" className="mt-8">
         <SectionHeading>

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { FileText, Image as ImageIcon } from "lucide-react";
 import { z } from "zod";
 import { AttemptPaperSection, PaperSkeleton } from "@/components/assessments/attempt-paper-section";
 import { StartResumeButton } from "@/components/assessments/start-resume-button";
@@ -59,19 +58,6 @@ export default async function StudentAssessmentPage({ params }: { params: Promis
                 {a.instructions || "Your teacher has not added any instructions."}
               </p>
             </section>
-            {a.attachments.length > 0 && (
-              <section aria-labelledby="resources-h" className="space-y-2">
-                <h2 id="resources-h" className="text-sm font-bold uppercase tracking-wide text-forest-600">Question paper & reference files</h2>
-                <ul className="space-y-2">
-                  {a.attachments.map((file) => (
-                    <li key={file.id} className="flex items-center gap-3 rounded-xl border border-sage-200 p-3">
-                      {file.mimeType === "application/pdf" ? <FileText className="h-5 w-5 shrink-0 text-brand-700" aria-hidden /> : <ImageIcon className="h-5 w-5 shrink-0 text-brand-700" aria-hidden />}
-                      <div className="min-w-0 flex-1"><a href={file.url} target="_blank" rel="noreferrer" className="break-words text-sm font-semibold text-brand-800 hover:underline">{file.fileName}</a><p className="text-xs text-forest-500">{file.mimeType === "application/pdf" ? "PDF document" : "Image attachment"}</p></div>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
             <section aria-labelledby="rules-h">
               <h2 id="rules-h" className="text-sm font-bold uppercase tracking-wide text-forest-600">
                 Rules
@@ -129,7 +115,7 @@ export default async function StudentAssessmentPage({ params }: { params: Promis
       {/* Phase C4: questions of the student's own OPEN attempt, fetched on the server. Nothing for closed or upcoming. */}
       {a.availability === "open" && (
         <Suspense fallback={<PaperSkeleton />}>
-          <AttemptPaperSection assessmentId={a.id} promptAttachments={a.attachments} />
+          <AttemptPaperSection assessmentId={a.id} />
         </Suspense>
       )}
     </>

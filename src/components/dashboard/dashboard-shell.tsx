@@ -25,7 +25,7 @@ export function DashboardShell({
       </aside>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex min-h-16 items-center justify-between gap-2 border-b border-sage-200 bg-sand-50/95 px-3 backdrop-blur sm:gap-3 sm:px-6">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-sage-200 bg-sand-50/90 px-4 backdrop-blur sm:px-6">
           <div className="flex items-center gap-2">
             <MobileSidebar sections={sections} />
             <Logo href="/" className="lg:hidden" />
@@ -55,7 +55,7 @@ export function DashboardShell({
           </div>
         </header>
 
-        <main id="main" className="dashboard-main mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-7 lg:px-8 lg:py-8">
+        <main id="main" className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
           {children}
         </main>
       </div>

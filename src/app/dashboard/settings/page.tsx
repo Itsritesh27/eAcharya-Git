@@ -6,7 +6,6 @@ import { ResetPasswordForm } from "@/components/auth/reset-password-form";
 import { LanguagePreferencesForm } from "@/components/multilingual/language-preferences-form";
 import { getLanguagePreferences } from "@/lib/multilingual/data";
 import { Card, CardBody } from "@/components/ui/card";
-import { PageHeader } from "@/components/ui/page-header";
 import { requireSession } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -18,7 +17,8 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Account" title="Settings" description="Manage learning preferences, account details and sign-in security." breadcrumbs={[{ label: "Dashboard", href: "/dashboard" }, { label: "Settings" }]} />
+      <h1 className="text-2xl font-extrabold sm:text-3xl">Settings</h1>
+      <p className="mt-1 text-forest-600">Manage your account and sign-in security.</p>
 
       <div className="mt-8 grid max-w-3xl gap-6">
         <Card>

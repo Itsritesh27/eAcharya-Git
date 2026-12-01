@@ -1,8 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
@@ -13,7 +11,6 @@ import { signUpAction } from "@/lib/auth/actions";
 import { signUpSchema, type SignUpInput } from "@/lib/validation/auth";
 
 export function SignUpForm() {
-  const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -30,26 +27,13 @@ export function SignUpForm() {
     startTransition(async () => {
       // Only these four fields are sent. There is intentionally no role field.
       const result = await signUpAction(values);
-      if (result.ok) {
-        if (result.redirectTo) {
-          router.replace(result.redirectTo);
-          router.refresh();
-          return;
-        }
-        setSuccess(result.message ?? "Your account has been created.");
-      } else setError(result.error);
+      if (result.ok) setSuccess(result.message ?? "Account created.");
+      else setError(result.error);
     });
   });
 
   if (success) {
-    return (
-      <div className="space-y-4">
-        <Alert tone="success">{success}</Alert>
-        <Link href="/sign-in" className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-card transition hover:bg-brand-700">
-          Continue to sign in
-        </Link>
-      </div>
-    );
+    return <Alert tone="success">{success}</Alert>;
   }
 
   return (

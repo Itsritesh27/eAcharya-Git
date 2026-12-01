@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 
 import { SectionHeading } from "@/components/dashboard/welcome";
-import { PageHeader } from "@/components/ui/page-header";
-import { StatusBadge } from "@/components/ui/status-badge";
 import { VideoAdder } from "@/components/teacher-videos/video-adder";
 import { VideoList } from "@/components/teacher-videos/video-list";
 import { Card, CardBody } from "@/components/ui/card";
@@ -29,13 +28,11 @@ export default async function ChapterVideosPage({ params }: { params: Promise<{ 
 
   return (
     <>
-      <PageHeader
-        eyebrow="Video management"
-        title={chapter.title}
-        description={chapter.courseTitle}
-        breadcrumbs={[{ label: "Dashboard", href: "/dashboard/teacher" }, { label: "Video content", href: "/dashboard/teacher/videos" }, { label: chapter.title }]}
-        action={<StatusBadge label={chapter.courseStatus === "published" ? "Course published" : "Course draft"} tone={chapter.courseStatus === "published" ? "success" : "warning"} className="min-h-8 px-3 text-xs" />}
-      />
+      <Link href="/dashboard/teacher/videos" className="text-sm font-semibold text-brand-700 hover:underline">
+        ← All chapters
+      </Link>
+      <h1 className="mb-1 mt-3 text-2xl font-extrabold sm:text-3xl">{chapter.title}</h1>
+      <p className="mb-6 text-sm text-forest-600">{chapter.courseTitle}</p>
 
       <Card className="mb-8 max-w-3xl">
         <CardBody>
@@ -47,7 +44,7 @@ export default async function ChapterVideosPage({ params }: { params: Promise<{ 
         <SectionHeading>
           <span id="in-chapter">Videos in this chapter ({playableCount})</span>
         </SectionHeading>
-        <VideoList unitId={chapter.unitId} videos={chapter.videos} locked={existingLessonsLocked} currentUserId={session.userId} analyticsAvailable={chapter.analyticsAvailable} />
+        <VideoList unitId={chapter.unitId} videos={chapter.videos} locked={existingLessonsLocked} currentUserId={session.userId} />
       </section>
     </>
   );
